@@ -23,12 +23,12 @@ def test_example_file_is_valid_and_matches_defaults():
 def test_store_path_is_relative_to_config_file(isolated, monkeypatch):
     project = isolated / "project"
     project.mkdir()
-    (project / "config.toml").write_text('[store]\npath = "data/nkg"\n')
+    (project / "config.toml").write_text('[store]\npath = "data/graph"\n')
     elsewhere = isolated / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
     settings = load_settings(project / "config.toml", environ={})
-    assert settings.store.path == project.resolve() / "data" / "nkg"
+    assert settings.store.path == project.resolve() / "data" / "graph"
 
 
 def test_absolute_and_home_store_paths_are_kept(isolated):
@@ -39,7 +39,7 @@ def test_absolute_and_home_store_paths_are_kept(isolated):
 
 
 def test_store_path_without_file_is_relative_to_current_folder():
-    assert load_settings(environ={}).store.path == Path("data/nkg")
+    assert load_settings(environ={}).store.path == Path("data/graph")
 
 
 def test_reads_config_toml_in_current_folder(isolated):

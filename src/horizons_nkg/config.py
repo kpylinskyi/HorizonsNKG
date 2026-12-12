@@ -50,7 +50,7 @@ class LLMSettings(BaseModel):
 class StoreSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    path: Path = Path("data/nkg")
+    path: Path = Path("data/graph")
 
 
 class Settings(BaseModel):
