@@ -108,6 +108,11 @@ def _value(term: ox.NamedNode | ox.BlankNode | ox.Literal | ox.Triple | None):
     return term.value
 
 
+def _timestamp(at: datetime | None) -> ox.Literal:
+    """``at`` (default: now, UTC) as an ``xsd:dateTime`` literal."""
+    return ox.Literal((at or datetime.now(UTC)).isoformat(), datatype=xsd.dateTime)
+
+
 class NKGStore:
     """Read and write the NKG. Use ``NKGStore.open(path)`` or ``NKGStore.in_memory()``."""
 
@@ -231,13 +236,12 @@ class NKGStore:
         digest = hashlib.sha1(f"{statement}|{perspective}".encode()).hexdigest()[:12]
         claim = ox.NamedNode(f"{DATA}claim:{digest}")
         if not self._has(claim, rdf.reifies, GRAPHS["claims"]):
-            at = at or datetime.now(UTC)
             self._add(
                 GRAPHS["claims"],
                 [
                     (claim, rdf.reifies, statement),
                     (claim, nkg.fromPerspective, perspective),
-                    (claim, prov.generatedAtTime, ox.Literal(at.isoformat(), datatype=xsd.dateTime)),
+                    (claim, prov.generatedAtTime, _timestamp(at)),
                 ],
             )
         if evidence:
@@ -285,7 +289,8 @@ class NKGStore:
     ) -> ox.NamedNode:
         """Store a new version of ``holder``'s narrative as its own named graph."""
         previous = self.narrative_versions(holder)
-        narrative = node("story", holder, f"v{len(previous) + 1}")
+        last = int(previous[-1].value.rsplit(":v", 1)[1]) if previous else 0
+        narrative = node("story", holder, f"v{last + 1}")
         quads = [
             (narrative, rdf.type, nkg.Narrative),
             (narrative, nkg.fromPerspective, perspective),
@@ -302,10 +307,7 @@ class NKGStore:
                 quads.append((e, nkg.recounts, episode.event))
         self._add(narrative, quads)
 
-        at = at or datetime.now(UTC)
-        provenance = [
-            (narrative, prov.generatedAtTime, ox.Literal(at.isoformat(), datatype=xsd.dateTime))
-        ]
+        provenance = [(narrative, prov.generatedAtTime, _timestamp(at))]
         if previous:
             provenance.append((narrative, prov.wasRevisionOf, previous[-1]))
         self._add(GRAPHS["provenance"], provenance)

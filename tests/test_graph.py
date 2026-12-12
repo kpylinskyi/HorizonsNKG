@@ -125,6 +125,18 @@ def test_adding_a_perspective_again_replaces_label_and_tradition():
     assert traditions == [{"t": "clinical practice"}]
 
 
+def test_new_version_number_follows_the_highest_one():
+    store = NKGStore.in_memory()
+    user = store.add_perspective("user", "Ola")
+    v1 = store.add_narrative("user", [Episode("one")], perspective=user)
+    v2 = store.add_narrative("user", [Episode("two")], perspective=user)
+    store._store.remove_graph(v1)
+    v3 = store.add_narrative("user", [Episode("three")], perspective=user)
+    assert v3 == node("story", "user", "v3")
+    assert [e["gloss"] for e in store.run("narrative", narrative=v2)] == ["two"]
+    assert store.ask(f"ASK {{ GRAPH ?g {{ <{v3.value}> prov:wasRevisionOf <{v2.value}> }} }}")
+
+
 def test_first_narrative_has_no_revision():
     store = NKGStore.in_memory()
     user = store.add_perspective("user", "Ola")
