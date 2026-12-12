@@ -1,0 +1,47 @@
+[project]
+name = "horizons-nkg"
+version = "0.0.1"
+description = "A Human-LLM-NKG system: a narrative knowledge graph between a person and a local LLM"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Kyrylo Pylinskyi" }]
+requires-python = ">=3.12"
+keywords = ["narrative knowledge graph", "knowledge graph", "rdf", "sparql", "llm", "ollama", "llama.cpp"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "openai>=3.68",
+    "pydantic>=2.7",
+    "typer>=0.15",
+]
+
+[project.urls]
+Repository = "https://github.com/kpylinskyi/horizons-nkg"
+
+[project.scripts]
+horizons = "horizons_nkg.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

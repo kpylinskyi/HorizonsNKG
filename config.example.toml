@@ -1,0 +1,21 @@
+# Copy this file to config.toml and change what you need.
+# config.toml is ignored by git, so local paths and keys stay on your machine.
+
+[llm]
+# OpenAI-compatible endpoint of the local model server.
+#   Ollama:            http://localhost:11434/v1
+#   llama.cpp server:  http://localhost:8080/v1
+base_url = "http://localhost:11434/v1"
+
+# Model name as the server knows it (for Ollama, the name you pulled).
+model = "qwen3:8b"
+
+# Local servers ignore the key, but the client needs some value.
+api_key = "local"
+
+# Seconds to wait for one reply. Local models can be slow on a laptop.
+timeout = 120
+
+[store]
+# Where the NKG will be stored (used from milestone M1).
+path = "data/nkg"

@@ -28,6 +28,36 @@ them apart.
 The model runs locally through an OpenAI-compatible API, so either
 [Ollama](https://ollama.com) or the llama.cpp server can be used.
 
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/) and a local model server.
+
+```bash
+# 1. Start Ollama (open the app, or run `ollama serve`) and download the model
+ollama pull qwen3:8b
+
+# 2. Install Horizons and its dependencies (uv also fetches Python 3.12 if needed)
+uv sync
+
+# 3. Optional: copy the example settings and edit them
+cp config.example.toml config.toml
+
+# 4. Check that the model answers
+uv run horizons ping
+```
+
+`horizons ping` lists the models on the server, asks the model for a one-word
+reply and reports how long it took. `horizons config` shows which settings are
+in use. To use the llama.cpp server instead of Ollama, start `llama-server`
+with your model and set `base_url = "http://localhost:8080/v1"` in
+`config.toml`.
+
+To run the checks that CI runs:
+
+```bash
+uv run ruff format --check && uv run ruff check && uv run pytest
+```
+
 ## Repository layout
 
 The project uses the standard Python `src` layout. Everything the installed
