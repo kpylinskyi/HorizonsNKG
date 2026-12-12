@@ -35,6 +35,14 @@ def test_ping_ok(use_fake_server):
     assert "OK" in result.output
 
 
+def test_ping_empty_reply_fails(use_fake_server):
+    use_fake_server.reply = ""
+    result = runner.invoke(cli.app, ["ping"])
+    assert result.exit_code == 1
+    assert "empty reply" in result.output
+    assert "OK" not in result.output
+
+
 def test_ping_server_down(use_fake_server):
     use_fake_server.down = True
     result = runner.invoke(cli.app, ["ping"])

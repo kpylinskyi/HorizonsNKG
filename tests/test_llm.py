@@ -59,3 +59,10 @@ def test_server_down_explains_how_to_start_it(fake_server):
 def test_retries_come_from_settings():
     assert LLMClient(LLMSettings())._client.max_retries == 0
     assert LLMClient(LLMSettings(max_retries=2))._client.max_retries == 2
+
+
+@pytest.mark.parametrize("reply", ["", "   \n", "<think>Long reasoning, no answer.</think>"])
+def test_empty_reply_is_an_error(fake_server, reply):
+    fake_server.reply = reply
+    with pytest.raises(LLMError, match="empty reply"):
+        make_client(fake_server).chat([{"role": "user", "content": "x"}])

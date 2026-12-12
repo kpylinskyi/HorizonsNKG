@@ -86,5 +86,5 @@ def ping(config_file: ConfigOption = None) -> None:
         result = client.ping()
     except LLMError as e:
         raise _fail(str(e)) from e
-    typer.echo(f"Reply in {result.seconds:.1f} s: {result.reply or '(empty)'}")
+    typer.echo(f"Reply in {result.seconds:.1f} s: {result.reply}")
     typer.echo("OK: the model server works.")

@@ -74,7 +74,13 @@ class LLMClient:
             raise self._explain(e) from e
         if not response.choices:
             raise LLMError("The model server returned no answer.")
-        return strip_thinking(response.choices[0].message.content or "")
+        text = strip_thinking(response.choices[0].message.content or "")
+        if not text:
+            raise LLMError(
+                f"{self.settings.model} returned an empty reply. A reasoning model may have "
+                "spent the whole answer on thinking; try again or use another model."
+            )
+        return text
 
     def ping(self) -> PingResult:
         """Ask the model for one word and time the round trip."""
