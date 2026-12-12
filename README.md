@@ -1,6 +1,6 @@
 # Horizons
 
-[![CI](https://github.com/kpylinskyi/horizons-nkg/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/kpylinskyi/horizons-nkg/actions/workflows/ci.yml)
+[![CI](https://github.com/kpylinskyi/HorizonsNKG/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/kpylinskyi/HorizonsNKG/actions/workflows/ci.yml)
 
 Horizons is a research prototype of a **Human–LLM–NKG** interaction system.
 A person talks to a local language model, and a **Narrative Knowledge Graph
@@ -56,7 +56,7 @@ Standard `src` layout: the installed package is `src/horizons_nkg/`; development
 files stay at the top level. Most of it is planned (see the roadmap).
 
 ```text
-horizons-nkg/
+HorizonsNKG/
 ├── README.md
 ├── LICENSE                    # MIT
 ├── CITATION.cff               # how to cite the project

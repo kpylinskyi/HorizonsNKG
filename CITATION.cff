@@ -13,7 +13,7 @@ authors:
   - family-names: Pylinskyi
     given-names: Kyrylo
     affiliation: Jagiellonian University
-repository-code: "https://github.com/kpylinskyi/horizons-nkg"
+repository-code: "https://github.com/kpylinskyi/HorizonsNKG"
 license: MIT
 keywords:
   - narrative knowledge graph

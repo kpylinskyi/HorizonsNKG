@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/kpylinskyi/horizons-nkg"
+Repository = "https://github.com/kpylinskyi/HorizonsNKG"
 
 [project.scripts]
 horizons = "horizons_nkg.cli:app"
