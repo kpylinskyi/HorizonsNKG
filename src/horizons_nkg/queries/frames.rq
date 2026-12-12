@@ -1,0 +1,19 @@
+# The framing each perspective currently uses, with what it entails.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nkg:  <https://w3id.org/horizons-nkg/nkg#>
+
+SELECT ?perspective ?holder ?framing ?source ?evidence
+       (GROUP_CONCAT(?entailment; separator=" | ") AS ?entails)
+WHERE {
+  GRAPH <urn:horizons:graph:perspectives> {
+    ?perspective nkg:activeFrame ?framing ;
+                 nkg:holder/rdfs:label ?holder .
+  }
+  GRAPH <urn:horizons:graph:frames> {
+    ?framing nkg:source ?source .
+    OPTIONAL { ?framing nkg:evidentialBasis ?evidence }
+    OPTIONAL { ?framing nkg:entails ?entailment }
+  }
+}
+GROUP BY ?perspective ?holder ?framing ?source ?evidence
+ORDER BY ?holder

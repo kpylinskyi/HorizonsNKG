@@ -1,0 +1,21 @@
+# Claims from different perspectives that differ in subject or object only
+# (e.g. two causes of the same event).
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nkg:  <https://w3id.org/horizons-nkg/nkg#>
+
+SELECT ?predicate ?holderA ?subjectA ?objectA ?holderB ?subjectB ?objectB
+WHERE {
+  GRAPH <urn:horizons:graph:claims> {
+    ?a rdf:reifies <<( ?subjectA ?predicate ?objectA )>> ; nkg:fromPerspective ?pa .
+    ?b rdf:reifies <<( ?subjectB ?predicate ?objectB )>> ; nkg:fromPerspective ?pb .
+  }
+  FILTER (?pa != ?pb && STR(?a) < STR(?b))
+  FILTER ((?subjectA = ?subjectB && ?objectA != ?objectB)
+       || (?objectA = ?objectB && ?subjectA != ?subjectB))
+  GRAPH <urn:horizons:graph:perspectives> {
+    ?pa nkg:holder/rdfs:label ?holderA .
+    ?pb nkg:holder/rdfs:label ?holderB .
+  }
+}
+ORDER BY ?holderA ?holderB

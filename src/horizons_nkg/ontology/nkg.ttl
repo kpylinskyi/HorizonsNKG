@@ -1,0 +1,124 @@
+@prefix nkg:     <https://w3id.org/horizons-nkg/nkg#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix sem:     <http://semanticweb.cs.vu.nl/2009/11/sem/> .
+
+# Only what SEM, FARO, PROV-O and SKOS lack: perspectives, narratives, framings.
+
+<https://w3id.org/horizons-nkg/nkg>
+    a owl:Ontology ;
+    dcterms:title "Horizons NKG vocabulary"@en ;
+    dcterms:description "Perspectives, narratives and metaphorical framings for Narrative Knowledge Graphs."@en ;
+    dcterms:creator "Kyrylo Pylinskyi" ;
+    dcterms:license <https://opensource.org/license/mit> ;
+    owl:versionInfo "0.1.0" ;
+    vann:preferredNamespacePrefix "nkg" ;
+    vann:preferredNamespaceUri "https://w3id.org/horizons-nkg/nkg#" ;
+    rdfs:seeAlso <http://semanticweb.cs.vu.nl/2009/11/sem/>, <http://purl.org/faro/>, <http://www.w3.org/ns/prov#> .
+
+nkg:Perspective
+    a owl:Class ;
+    rdfs:label "Perspective"@en ;
+    rdfs:comment "A standpoint from which statements are made."@en .
+
+nkg:holder
+    a owl:ObjectProperty ;
+    rdfs:label "holder"@en ;
+    rdfs:comment "The person or system whose perspective this is."@en ;
+    rdfs:domain nkg:Perspective ;
+    rdfs:range prov:Agent .
+
+nkg:community
+    a owl:ObjectProperty ;
+    rdfs:label "community"@en ;
+    rdfs:comment "A group the holder speaks for, such as a profession."@en ;
+    rdfs:domain nkg:Perspective .
+
+nkg:epistemicTradition
+    a owl:DatatypeProperty ;
+    rdfs:label "epistemic tradition"@en ;
+    rdfs:comment "The kind of knowledge drawn on, such as lived experience."@en ;
+    rdfs:domain nkg:Perspective .
+
+nkg:activeFrame
+    a owl:ObjectProperty ;
+    rdfs:label "active frame"@en ;
+    rdfs:comment "The metaphorical framing the holder currently uses."@en ;
+    rdfs:domain nkg:Perspective ;
+    rdfs:range nkg:MetaphoricalFraming .
+
+nkg:fromPerspective
+    a owl:ObjectProperty ;
+    rdfs:label "from perspective"@en ;
+    rdfs:comment "The perspective a claim, narrative or framing belongs to."@en ;
+    rdfs:range nkg:Perspective .
+
+nkg:evidentialBasis
+    a owl:DatatypeProperty ;
+    rdfs:label "evidential basis"@en ;
+    rdfs:comment "What a claim or framing rests on, usually the holder's own words."@en .
+
+nkg:Narrative
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Narrative"@en ;
+    rdfs:comment "One version of a story as one holder tells it; later versions use prov:wasRevisionOf."@en .
+
+nkg:Episode
+    a owl:Class ;
+    rdfs:label "Episode"@en ;
+    rdfs:comment "One step of a narrative, in the teller's order and words."@en .
+
+nkg:episode
+    a owl:ObjectProperty ;
+    rdfs:label "episode"@en ;
+    rdfs:domain nkg:Narrative ;
+    rdfs:range nkg:Episode .
+
+nkg:order
+    a owl:DatatypeProperty ;
+    rdfs:label "order"@en ;
+    rdfs:comment "Position of the episode in the narrative, starting at 1."@en ;
+    rdfs:domain nkg:Episode ;
+    rdfs:range xsd:integer .
+
+nkg:gloss
+    a owl:DatatypeProperty ;
+    rdfs:label "gloss"@en ;
+    rdfs:comment "The episode in the teller's own words."@en ;
+    rdfs:domain nkg:Episode .
+
+nkg:recounts
+    a owl:ObjectProperty ;
+    rdfs:label "recounts"@en ;
+    rdfs:comment "The event an episode tells about."@en ;
+    rdfs:domain nkg:Episode ;
+    rdfs:range sem:Event .
+
+nkg:MetaphoricalFraming
+    a owl:Class ;
+    rdfs:label "Metaphorical framing"@en ;
+    rdfs:comment "A metaphor a holder uses to understand something, such as illness as a battle."@en .
+
+nkg:source
+    a owl:DatatypeProperty ;
+    rdfs:label "source domain"@en ;
+    rdfs:comment "The domain the metaphor borrows from, such as \"battle\" or \"journey\"."@en ;
+    rdfs:domain nkg:MetaphoricalFraming .
+
+nkg:target
+    a owl:ObjectProperty ;
+    rdfs:label "target"@en ;
+    rdfs:comment "What the metaphor is about."@en ;
+    rdfs:domain nkg:MetaphoricalFraming .
+
+nkg:entails
+    a owl:DatatypeProperty ;
+    rdfs:label "entails"@en ;
+    rdfs:comment "What the framing implies, such as \"rest is giving up\"."@en ;
+    rdfs:domain nkg:MetaphoricalFraming .

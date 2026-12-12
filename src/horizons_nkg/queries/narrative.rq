@@ -1,0 +1,13 @@
+# Episodes of one narrative version, in the teller's order. Bind ?narrative.
+PREFIX nkg: <https://w3id.org/horizons-nkg/nkg#>
+
+SELECT ?narrative ?order ?gloss ?event
+WHERE {
+  GRAPH ?narrative {
+    ?narrative nkg:episode ?episode .
+    ?episode nkg:order ?order ;
+             nkg:gloss ?gloss .
+    OPTIONAL { ?episode nkg:recounts ?event }
+  }
+}
+ORDER BY ?order

@@ -1,0 +1,13 @@
+# Events in time order; undated events come last.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sem:  <http://semanticweb.cs.vu.nl/2009/11/sem/>
+
+SELECT ?event ?label ?date
+WHERE {
+  GRAPH <urn:horizons:graph:events> {
+    ?event a sem:Event ;
+           rdfs:label ?label .
+    OPTIONAL { ?event sem:hasBeginTimeStamp ?date }
+  }
+}
+ORDER BY (!BOUND(?date)) ?date ?label

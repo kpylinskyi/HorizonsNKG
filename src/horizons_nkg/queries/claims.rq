@@ -1,0 +1,18 @@
+# Claims with who holds them. Bind ?perspective to get one holder's claims.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX nkg:  <https://w3id.org/horizons-nkg/nkg#>
+
+SELECT ?claim ?perspective ?holder ?subject ?predicate ?object ?evidence
+WHERE {
+  GRAPH <urn:horizons:graph:claims> {
+    ?claim rdf:reifies <<( ?subject ?predicate ?object )>> ;
+           nkg:fromPerspective ?perspective .
+    OPTIONAL { ?claim nkg:evidentialBasis ?evidence }
+  }
+  GRAPH <urn:horizons:graph:perspectives> {
+    ?perspective nkg:holder ?agent .
+    ?agent rdfs:label ?holder .
+  }
+}
+ORDER BY ?holder ?subject ?object
