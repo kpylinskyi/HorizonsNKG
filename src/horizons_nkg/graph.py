@@ -60,7 +60,16 @@ def node(kind: str, *names: str) -> ox.NamedNode:
 
 GRAPHS = {
     name: node("graph", name)
-    for name in ("vocabulary", "perspectives", "events", "claims", "frames", "provenance", "domain")
+    for name in (
+        "vocabulary",
+        "conversation",
+        "perspectives",
+        "events",
+        "claims",
+        "frames",
+        "provenance",
+        "domain",
+    )
 }
 QUERIES = files("horizons_nkg") / "queries"
 VOCABULARY = files("horizons_nkg") / "ontology" / "nkg.ttl"
@@ -79,6 +88,10 @@ CHECKS = {
     "narrative without episodes": """
         SELECT DISTINCT ?node WHERE { GRAPH ?node {
           ?node a nkg:Narrative FILTER NOT EXISTS { ?node nkg:episode ?e } } }""",
+    "utterance without order, speaker or text": """
+        SELECT DISTINCT ?node WHERE { GRAPH <urn:horizons:graph:conversation> {
+          ?node a nkg:Utterance
+          FILTER NOT EXISTS { ?node nkg:order ?o ; nkg:fromPerspective ?p ; prov:value ?t } } }""",
     "episode without order or gloss": """
         SELECT DISTINCT ?node WHERE { GRAPH ?g { ?n nkg:episode ?node
           FILTER NOT EXISTS { ?node nkg:order ?o ; nkg:gloss ?w } } }""",
@@ -185,6 +198,11 @@ class NKGStore:
         versions = [g for g in self._store.named_graphs() if g.value.startswith(prefix)]
         return sorted(versions, key=lambda g: int(g.value.removeprefix(prefix)))
 
+    def conversation(self, limit: int | None = None) -> list[dict]:
+        """The conversation in order, or only its last ``limit`` utterances."""
+        utterances = self.run("conversation")
+        return utterances[-limit:] if limit else utterances
+
     def add_perspective(
         self,
         holder: str,
@@ -213,6 +231,28 @@ class NKGStore:
         if tradition is not None:
             self._set(g, perspective, nkg.epistemicTradition, ox.Literal(tradition))
         return perspective
+
+    def add_utterance(
+        self, text: str, *, perspective: ox.NamedNode, at: datetime | None = None
+    ) -> ox.NamedNode:
+        """Append one message to the conversation."""
+        last = self.query(
+            "SELECT (MAX(?o) AS ?n) WHERE { GRAPH <urn:horizons:graph:conversation> "
+            "{ ?u nkg:order ?o } }"
+        )[0]["n"]
+        order = (last or 0) + 1
+        utterance = node("utterance", str(order))
+        self._add(
+            GRAPHS["conversation"],
+            [
+                (utterance, rdf.type, nkg.Utterance),
+                (utterance, nkg.order, ox.Literal(str(order), datatype=xsd.integer)),
+                (utterance, nkg.fromPerspective, perspective),
+                (utterance, prov.value, ox.Literal(text)),
+                (utterance, prov.generatedAtTime, _timestamp(at)),
+            ],
+        )
+        return utterance
 
     def add_event(self, event_id: str, label: str, *, when: date | None = None) -> ox.NamedNode:
         event = node("event", event_id)

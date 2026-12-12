@@ -8,7 +8,8 @@
 @prefix prov:    <http://www.w3.org/ns/prov#> .
 @prefix sem:     <http://semanticweb.cs.vu.nl/2009/11/sem/> .
 
-# Only what SEM, FARO, PROV-O and SKOS lack: perspectives, narratives, framings.
+# Only what SEM, FARO, PROV-O and SKOS lack: perspectives, narratives, framings,
+# and the conversation they come from.
 
 <https://w3id.org/horizons-nkg/nkg>
     a owl:Ontology ;
@@ -16,7 +17,7 @@
     dcterms:description "Perspectives, narratives and metaphorical framings for Narrative Knowledge Graphs."@en ;
     dcterms:creator "Kyrylo Pylinskyi" ;
     dcterms:license <https://opensource.org/license/mit> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionInfo "0.2.0" ;
     vann:preferredNamespacePrefix "nkg" ;
     vann:preferredNamespaceUri "https://w3id.org/horizons-nkg/nkg#" ;
     rdfs:seeAlso <http://semanticweb.cs.vu.nl/2009/11/sem/>, <http://purl.org/faro/>, <http://www.w3.org/ns/prov#> .
@@ -55,7 +56,7 @@ nkg:activeFrame
 nkg:fromPerspective
     a owl:ObjectProperty ;
     rdfs:label "from perspective"@en ;
-    rdfs:comment "The perspective a claim, narrative or framing belongs to."@en ;
+    rdfs:comment "The perspective a claim, narrative, framing or utterance belongs to."@en ;
     rdfs:range nkg:Perspective .
 
 nkg:evidentialBasis
@@ -83,8 +84,7 @@ nkg:episode
 nkg:order
     a owl:DatatypeProperty ;
     rdfs:label "order"@en ;
-    rdfs:comment "Position of the episode in the narrative, starting at 1."@en ;
-    rdfs:domain nkg:Episode ;
+    rdfs:comment "Position in a sequence of episodes or utterances, starting at 1."@en ;
     rdfs:range xsd:integer .
 
 nkg:gloss
@@ -122,3 +122,9 @@ nkg:entails
     rdfs:label "entails"@en ;
     rdfs:comment "What the framing implies, such as \"rest is giving up\"."@en ;
     rdfs:domain nkg:MetaphoricalFraming .
+
+nkg:Utterance
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Utterance"@en ;
+    rdfs:comment "One message in a conversation: its text is prov:value, its speaker nkg:fromPerspective."@en .

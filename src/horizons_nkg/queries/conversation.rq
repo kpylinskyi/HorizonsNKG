@@ -1,0 +1,16 @@
+# The conversation in order: who said what.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX nkg:  <https://w3id.org/horizons-nkg/nkg#>
+
+SELECT ?utterance ?order ?perspective ?speaker ?text
+WHERE {
+  GRAPH <urn:horizons:graph:conversation> {
+    ?utterance a nkg:Utterance ;
+               nkg:order ?order ;
+               nkg:fromPerspective ?perspective ;
+               prov:value ?text .
+  }
+  OPTIONAL { GRAPH <urn:horizons:graph:perspectives> { ?perspective nkg:holder/rdfs:label ?speaker } }
+}
+ORDER BY ?order
