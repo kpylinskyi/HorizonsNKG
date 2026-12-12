@@ -162,6 +162,21 @@ def test_chat_reports_model_errors_and_goes_on(config_file, use_fake_server):
     assert "Cannot reach a model server" in result.output
 
 
+def test_ctrl_c_during_an_answer_returns_to_the_prompt(config_file, use_fake_server):
+    interrupt = iter([True, False])
+
+    def handle(request):
+        if next(interrupt):
+            raise KeyboardInterrupt
+        return original(request)
+
+    original, use_fake_server.handle = use_fake_server.handle, handle
+    result = runner.invoke(cli.app, ["chat"], input="First\nSecond\n/quit\n")
+    assert result.exit_code == 0, result.output
+    assert "Stopped. Your message is saved without an answer." in result.output
+    assert "Horizons> ready" in result.output
+
+
 def test_chat_rejects_assistant_as_speaker(config_file):
     result = runner.invoke(cli.app, ["chat", "--speaker", "assistant"], input="")
     assert result.exit_code == 1

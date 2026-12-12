@@ -204,7 +204,7 @@ def chat(
         typer.echo(f"Continuing the conversation ({len(earlier)} earlier messages):")
         for u in earlier[-6:]:
             typer.echo(f"  {u['speaker']}: {u['text']}")
-    typer.echo("Type a message; /quit or Ctrl-D to stop.")
+    typer.echo("Type a message; /quit or Ctrl-D to stop, Ctrl-C to cancel an answer.")
 
     while True:
         try:
@@ -220,5 +220,8 @@ def chat(
             answer = session.turn(text)
         except LLMError as e:
             typer.echo(f"Error: {e}", err=True)
+            continue
+        except KeyboardInterrupt:
+            typer.echo("\nStopped. Your message is saved without an answer.")
             continue
         typer.echo(f"Horizons> {answer}")
