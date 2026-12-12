@@ -89,9 +89,9 @@ def ping(config_file: ConfigOption = None) -> None:
     typer.echo("OK: the model server works.")
 
 
-def _store(settings: Settings) -> NKGStore:
+def _store(settings: Settings, *, create: bool = False) -> NKGStore:
     try:
-        return NKGStore.open(settings.store.path)
+        return NKGStore.open(settings.store.path, create=create)
     except GraphError as e:
         raise _fail(str(e)) from e
 
@@ -124,7 +124,7 @@ def graph_load(
     config_file: ConfigOption = None,
 ) -> None:
     """Add the contents of a TriG file to the graph."""
-    store = _store(_settings(config_file))
+    store = _store(_settings(config_file), create=True)
     before = len(store)
     try:
         store.load_trig(file.read_bytes())

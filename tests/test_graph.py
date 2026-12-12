@@ -187,6 +187,12 @@ def test_store_persists_on_disk(isolated):
     assert len(reopened.query("SELECT ?p WHERE { GRAPH ?g { ?p a nkg:Perspective } }")) == 1
 
 
+def test_missing_store_is_refused_when_not_creating(isolated):
+    with pytest.raises(GraphError, match="No graph at"):
+        NKGStore.open(isolated / "nope", create=False)
+    assert not (isolated / "nope").exists()
+
+
 def test_store_in_use_is_an_error(isolated):
     path = isolated / "graph"
     first = NKGStore.open(path)

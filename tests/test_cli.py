@@ -95,6 +95,14 @@ def test_graph_load_stats_check_export(config_file, isolated):
     assert "rdf:reifies" in out.read_text()
 
 
+@pytest.mark.parametrize("command", ["stats", "check", "export"])
+def test_read_only_commands_refuse_a_missing_store(config_file, isolated, command):
+    result = runner.invoke(cli.app, ["graph", command])
+    assert result.exit_code == 1
+    assert "No graph at" in result.output
+    assert not (isolated / "graph").exists()
+
+
 def test_graph_check_reports_problems(config_file, isolated):
     bad = isolated / "bad.trig"
     bad.write_text(

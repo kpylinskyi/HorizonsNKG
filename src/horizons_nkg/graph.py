@@ -121,7 +121,13 @@ class NKGStore:
         self.load_vocabulary()
 
     @classmethod
-    def open(cls, path: Path) -> NKGStore:
+    def open(cls, path: Path, *, create: bool = True) -> NKGStore:
+        """Open the store at ``path``; with ``create=False``, refuse one that does not exist."""
+        if not create and not (path.is_dir() and any(path.iterdir())):
+            raise GraphError(
+                f"No graph at {path}. Check [store] path in config.toml, "
+                "or create one with `horizons graph load FILE`."
+            )
         path.mkdir(parents=True, exist_ok=True)
         try:
             return cls(ox.Store(str(path)))
