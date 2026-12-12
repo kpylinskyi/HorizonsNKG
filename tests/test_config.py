@@ -16,7 +16,30 @@ def test_defaults_without_a_file():
 
 def test_example_file_is_valid_and_matches_defaults():
     settings = load_settings(EXAMPLE, environ={})
-    assert settings.model_dump() == Settings().model_dump()
+    assert settings.llm == Settings().llm
+    assert settings.store.path == EXAMPLE.parent / Settings().store.path
+
+
+def test_store_path_is_relative_to_config_file(isolated, monkeypatch):
+    project = isolated / "project"
+    project.mkdir()
+    (project / "config.toml").write_text('[store]\npath = "data/nkg"\n')
+    elsewhere = isolated / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    settings = load_settings(project / "config.toml", environ={})
+    assert settings.store.path == project.resolve() / "data" / "nkg"
+
+
+def test_absolute_and_home_store_paths_are_kept(isolated):
+    (isolated / "config.toml").write_text('[store]\npath = "~/nkg"\n')
+    assert load_settings(environ={}).store.path == Path.home() / "nkg"
+    (isolated / "config.toml").write_text('[store]\npath = "/tmp/nkg"\n')
+    assert load_settings(environ={}).store.path == Path("/tmp/nkg")
+
+
+def test_store_path_without_file_is_relative_to_current_folder():
+    assert load_settings(environ={}).store.path == Path("data/nkg")
 
 
 def test_reads_config_toml_in_current_folder(isolated):

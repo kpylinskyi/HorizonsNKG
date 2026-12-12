@@ -7,6 +7,9 @@ Where the file comes from, first match wins:
 3. ``config.toml`` in the current directory.
 
 With no file, the defaults below are used (Ollama on its standard port).
+A relative ``[store] path`` is taken relative to the config file, so the
+graph is the same whichever folder you run ``horizons`` from; with no file,
+it is relative to the current folder.
 ``HORIZONS_BASE_URL``, ``HORIZONS_MODEL`` and ``HORIZONS_API_KEY`` override
 the matching ``[llm]`` values, which is handy for trying another model once.
 """
@@ -98,4 +101,7 @@ def load_settings(path: Path | None = None, environ: Mapping[str, str] | None = 
         where = source or "the environment"
         raise ConfigError(f"Invalid settings in {where}:\n{e}") from e
     settings.source = source
+    settings.store.path = settings.store.path.expanduser()
+    if source is not None and not settings.store.path.is_absolute():
+        settings.store.path = source.resolve().parent / settings.store.path
     return settings

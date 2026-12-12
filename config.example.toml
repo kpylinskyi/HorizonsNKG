@@ -22,5 +22,6 @@ timeout = 120
 max_retries = 0
 
 [store]
-# Where the NKG will be stored (used from milestone M1).
+# Where the NKG will be stored (used from milestone M1). A relative path is
+# taken relative to this file, not to the folder you run horizons from.
 path = "data/nkg"
