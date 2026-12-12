@@ -3,12 +3,12 @@ message: "If you use this software, please cite it as below."
 type: software
 title: "Horizons: a Human-LLM-NKG system"
 abstract: >-
-  Horizons is a local chat system in which a Narrative Knowledge Graph (NKG)
-  mediates between a person and a large language model. Each turn is turned
-  into RDF 1.2 claims, events, perspectives and metaphorical frames, and the
-  graph is queried with SPARQL to give the model context. The model runs
-  locally through Ollama or llama.cpp. Developed as a student project at
-  Jagiellonian University.
+  Horizons is a local chat system, in development, in which a Narrative
+  Knowledge Graph (NKG) mediates between a person and a large language model.
+  It is designed to turn each turn of a conversation into RDF 1.2 claims,
+  events, perspectives and metaphorical frames, and to query the graph with
+  SPARQL to give the model context. The model runs locally through Ollama or
+  llama.cpp. Developed as a student project at Jagiellonian University.
 authors:
   - family-names: Pylinskyi
     given-names: Kyrylo
