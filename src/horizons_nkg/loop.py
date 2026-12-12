@@ -6,7 +6,7 @@ from importlib.resources import files
 
 from openai.types.chat import ChatCompletionMessageParam
 
-from horizons_nkg.config import ASSISTANT
+from horizons_nkg.config import ASSISTANT, ASSISTANT_NAME
 from horizons_nkg.graph import NKGStore
 from horizons_nkg.llm import LLMClient
 
@@ -31,7 +31,7 @@ class Chat:
             raise ValueError(f'"{ASSISTANT}" is reserved for the model; choose another id')
         self.speaker_name = speaker_name or store.holder_label(speaker) or speaker
         self.speaker = store.add_perspective(speaker, self.speaker_name)
-        self.assistant = store.add_perspective(ASSISTANT, "Horizons assistant")
+        self.assistant = store.add_perspective(ASSISTANT, ASSISTANT_NAME)
 
     def messages(self) -> list[ChatCompletionMessageParam]:
         """System prompt plus the last ``history`` utterances, as chat messages.

@@ -23,7 +23,7 @@ def test_turn_stores_message_and_answer(fake_server):
     assert chat.turn("I am always tired.") == "How long has this been going on?"
     assert [(u["speaker"], u["text"]) for u in chat.store.conversation()] == [
         ("Ola", "I am always tired."),
-        ("Horizons assistant", "How long has this been going on?"),
+        ("Horizons", "How long has this been going on?"),
     ]
     assert chat.store.check() == []
 

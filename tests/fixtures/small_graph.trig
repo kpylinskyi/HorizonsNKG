@@ -68,7 +68,7 @@
 }
 <urn:horizons:graph:perspectives> {
 	<urn:horizons:agent:assistant> a prov:Agent ;
-		rdfs:label "Horizons assistant" .
+		rdfs:label "Horizons" .
 	<urn:horizons:agent:doctor> a prov:Agent ;
 		rdfs:label "Ola's doctor" .
 	<urn:horizons:agent:user> a prov:Agent ;

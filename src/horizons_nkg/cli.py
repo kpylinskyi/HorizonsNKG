@@ -9,7 +9,7 @@ import typer
 from pydantic import ValidationError
 
 from horizons_nkg import __version__
-from horizons_nkg.config import ChatSettings, ConfigError, Settings, load_settings
+from horizons_nkg.config import ASSISTANT_NAME, ChatSettings, ConfigError, Settings, load_settings
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
@@ -224,4 +224,4 @@ def chat(
         except KeyboardInterrupt:
             typer.echo("\nStopped. Your message is saved without an answer.")
             continue
-        typer.echo(f"Horizons> {answer}")
+        typer.echo(f"{ASSISTANT_NAME}> {answer}")

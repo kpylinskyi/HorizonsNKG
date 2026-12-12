@@ -28,6 +28,7 @@ ID_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
 """Graph names and speaker ids: lowercase letters, digits and hyphens."""
 ASSISTANT = "assistant"
 """Speaker id reserved for the model."""
+ASSISTANT_NAME = "Horizons"
 
 
 class ConfigError(Exception):

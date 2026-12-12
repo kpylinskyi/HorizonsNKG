@@ -83,7 +83,7 @@ def build_example(store: NKGStore) -> NKGStore:
     """An invented story: no real people, no SNOMED CT codes."""
     user = store.add_perspective("user", "Ola", tradition="lived experience")
     doctor = store.add_perspective("doctor", "Ola's doctor", tradition="clinical practice")
-    assistant = store.add_perspective("assistant", "Horizons assistant")
+    assistant = store.add_perspective("assistant", "Horizons")
 
     store.add_utterance("The night shifts wore me out.", perspective=user, at=T0)
     store.add_utterance(
