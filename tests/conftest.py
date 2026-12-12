@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import httpx2
+import pyoxigraph as ox
 import pytest
 from openai import OpenAI
+
+from horizons_nkg.graph import Episode, NKGStore, faro
 
 
 class FakeServer:
@@ -68,3 +73,98 @@ def isolated(tmp_path, monkeypatch):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)
     return tmp_path
+
+
+T0 = datetime(2026, 11, 20, 10, 0, tzinfo=UTC)
+FIXTURE = Path(__file__).parent / "fixtures" / "small_graph.trig"
+
+
+def build_example(store: NKGStore) -> NKGStore:
+    """An invented story: no real people, no SNOMED CT codes."""
+    user = store.add_perspective("user", "Ola", tradition="lived experience")
+    doctor = store.add_perspective("doctor", "Ola's doctor", tradition="clinical practice")
+    assistant = store.add_perspective("assistant", "Horizons assistant")
+
+    new_job = store.add_event("new-job", "Started a new job", when=date(2026, 9, 1))
+    shifts = store.add_event("night-shifts", "Night shifts", when=date(2026, 10, 1))
+    sleep = store.add_event("poor-sleep", "Poor sleep")
+    tired = store.add_event("exhaustion", "Exhaustion", when=date(2026, 11, 10))
+
+    store.add_claim(
+        shifts,
+        faro.causes,
+        tired,
+        perspective=user,
+        evidence="The night shifts wore me out.",
+        at=T0,
+    )
+    store.add_claim(
+        sleep,
+        faro.causes,
+        tired,
+        perspective=doctor,
+        evidence="My doctor says it is just poor sleep.",
+        at=T0,
+    )
+    store.add_claim(
+        shifts,
+        faro.enables,
+        sleep,
+        perspective=assistant,
+        evidence="Night shifts can disturb sleep.",
+        at=T0,
+    )
+
+    store.add_framing(
+        "battle",
+        perspective=user,
+        source="battle",
+        target=tired,
+        entails=["rest is giving up"],
+        evidence="I have to fight through it.",
+    )
+    store.add_framing(
+        "empty-tank",
+        perspective=user,
+        source="fuel",
+        target=tired,
+        entails=["rest refills energy"],
+        evidence="I am running on empty.",
+    )
+
+    store.add_narrative(
+        "user",
+        [
+            Episode("I started a new job and was fine.", new_job),
+            Episode("Then the exhaustion came.", tired),
+        ],
+        perspective=user,
+        at=T0,
+    )
+    store.add_narrative(
+        "user",
+        [
+            Episode("I started a new job.", new_job),
+            Episode("The night shifts began.", shifts),
+            Episode("I ran out of energy.", tired),
+        ],
+        perspective=user,
+        at=T0 + timedelta(days=7),
+    )
+
+    store.link_lay_term("running on empty", ox.NamedNode("http://example.org/concept/fatigue"))
+    return store
+
+
+@pytest.fixture
+def example() -> NKGStore:
+    """The example built through the API."""
+    return build_example(NKGStore.in_memory())
+
+
+@pytest.fixture
+def from_file() -> NKGStore:
+    """The same example, loaded from tests/fixtures/small_graph.trig."""
+    store = NKGStore.in_memory()
+    store.load_trig(FIXTURE.read_bytes())
+    return store

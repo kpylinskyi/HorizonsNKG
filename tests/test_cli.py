@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from typer.testing import CliRunner
 
@@ -63,3 +65,51 @@ def test_bad_config_file(isolated):
     result = runner.invoke(cli.app, ["ping"])
     assert result.exit_code == 1
     assert "Invalid settings" in result.output
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "small_graph.trig"
+
+
+@pytest.fixture
+def config_file(isolated):
+    (isolated / "config.toml").write_text('[store]\npath = "graph"\n')
+    return isolated / "config.toml"
+
+
+def test_graph_load_stats_check_export(config_file, isolated):
+    result = runner.invoke(cli.app, ["graph", "load", str(FIXTURE)])
+    assert result.exit_code == 0, result.output
+    assert "new triples" in result.output
+
+    result = runner.invoke(cli.app, ["graph", "stats"])
+    assert result.exit_code == 0, result.output
+    assert "urn:horizons:graph:claims" in result.output
+
+    result = runner.invoke(cli.app, ["graph", "check"])
+    assert result.exit_code == 0, result.output
+    assert "no problems" in result.output
+
+    out = isolated / "export.trig"
+    result = runner.invoke(cli.app, ["graph", "export", "-o", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "rdf:reifies" in out.read_text()
+
+
+def test_graph_check_reports_problems(config_file, isolated):
+    bad = isolated / "bad.trig"
+    bad.write_text(
+        "GRAPH <urn:horizons:graph:perspectives> { <urn:p> a "
+        "<https://w3id.org/horizons-nkg/nkg#Perspective> }"
+    )
+    runner.invoke(cli.app, ["graph", "load", str(bad)])
+    result = runner.invoke(cli.app, ["graph", "check"])
+    assert result.exit_code == 1
+    assert "perspective without a holder: urn:p" in result.output
+
+
+def test_graph_load_invalid_file(config_file, isolated):
+    bad = isolated / "bad.trig"
+    bad.write_text("GRAPH <urn:g> {")
+    result = runner.invoke(cli.app, ["graph", "load", str(bad)])
+    assert result.exit_code == 1
+    assert "Not valid TriG" in result.output
