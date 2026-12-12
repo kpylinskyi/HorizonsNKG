@@ -6,11 +6,11 @@ from importlib.resources import files
 
 from openai.types.chat import ChatCompletionMessageParam
 
+from horizons_nkg.config import ASSISTANT
 from horizons_nkg.graph import NKGStore
 from horizons_nkg.llm import LLMClient
 
 SYSTEM_PROMPT = files("horizons_nkg") / "prompts" / "system.txt"
-ASSISTANT = "assistant"
 
 
 class Chat:
@@ -26,6 +26,8 @@ class Chat:
         self.store = store
         self.client = client
         self.history = history
+        if speaker == ASSISTANT:
+            raise ValueError(f'"{ASSISTANT}" is reserved for the model; choose another id')
         self.speaker_name = speaker_name or store.holder_label(speaker) or speaker
         self.speaker = store.add_perspective(speaker, self.speaker_name)
         self.assistant = store.add_perspective(ASSISTANT, "Horizons assistant")

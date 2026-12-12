@@ -98,6 +98,12 @@ def test_negative_retries_is_an_error(isolated):
         load_settings(environ={})
 
 
+def test_assistant_speaker_in_config_is_an_error(isolated):
+    (isolated / "config.toml").write_text('[chat]\nspeaker = "assistant"\n')
+    with pytest.raises(ConfigError, match="reserved for the model"):
+        load_settings(environ={})
+
+
 def test_invalid_toml_is_an_error(isolated):
     (isolated / "config.toml").write_text("[llm\n")
     with pytest.raises(ConfigError, match="not valid TOML"):

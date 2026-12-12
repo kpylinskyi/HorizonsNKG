@@ -67,7 +67,8 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Retries:   {settings.llm.max_retries}")
     typer.echo(f"Store:     {settings.store.path}")
     typer.echo(f"Graph:     {settings.store.graph}")
-    typer.echo(f"Speaker:   {settings.chat.speaker} ({settings.chat.speaker_name or 'name from graph'})")
+    chat = settings.chat
+    typer.echo(f"Speaker:   {chat.speaker} ({chat.speaker_name or 'name from graph'})")
 
 
 @app.command()

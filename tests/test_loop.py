@@ -62,6 +62,12 @@ def test_new_speaker_without_a_name_is_named_by_id(fake_server):
     assert Chat(NKGStore.in_memory(), client, speaker="kyrylo").speaker_name == "kyrylo"
 
 
+def test_assistant_is_not_a_speaker_id(fake_server):
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    with pytest.raises(ValueError, match="reserved for the model"):
+        Chat(NKGStore.in_memory(), client, speaker="assistant")
+
+
 def test_failed_answer_keeps_the_message(fake_server):
     chat = make_chat(fake_server)
     fake_server.down = True

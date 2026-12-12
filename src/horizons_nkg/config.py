@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 DEFAULT_CONFIG_FILE = Path("config.toml")
 CONFIG_ENV_VAR = "HORIZONS_CONFIG"
@@ -25,6 +25,8 @@ ENV_OVERRIDES: dict[str, tuple[str, str]] = {
     "HORIZONS_GRAPH": ("store", "graph"),
 }
 GRAPH_NAME = r"^[a-z0-9][a-z0-9-]*$"
+ASSISTANT = "assistant"
+"""Speaker id reserved for the model."""
 
 
 class ConfigError(Exception):
@@ -67,6 +69,13 @@ class ChatSettings(BaseModel):
     """Display name; if unset, an existing name is kept, else the id is used."""
     history: int = Field(default=20, ge=1)
     """How many earlier messages the model sees."""
+
+    @field_validator("speaker")
+    @classmethod
+    def _not_the_assistant(cls, speaker: str) -> str:
+        if speaker == ASSISTANT:
+            raise ValueError(f'"{ASSISTANT}" is reserved for the model; choose another id')
+        return speaker
 
 
 class Settings(BaseModel):

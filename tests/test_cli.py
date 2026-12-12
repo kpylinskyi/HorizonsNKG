@@ -162,6 +162,12 @@ def test_chat_reports_model_errors_and_goes_on(config_file, use_fake_server):
     assert "Cannot reach a model server" in result.output
 
 
+def test_chat_rejects_assistant_as_speaker(config_file):
+    result = runner.invoke(cli.app, ["chat", "--speaker", "assistant"], input="")
+    assert result.exit_code == 1
+    assert "reserved for the model" in result.output
+
+
 def test_chat_rejects_invalid_speaker(config_file):
     result = runner.invoke(cli.app, ["chat", "--speaker", "Not Valid"], input="")
     assert result.exit_code == 1
