@@ -39,7 +39,8 @@ cp config.example.toml config.toml    # optional: edit settings
 uv run horizons ping                  # check that the model answers
 ```
 
-`horizons config` shows the settings in use. For llama.cpp, start `llama-server`
+`horizons config` shows the settings in use; `horizons graph stats`, `check`,
+`load` and `export` inspect the graph. For llama.cpp, start `llama-server`
 and set `base_url = "http://localhost:8080/v1"`.
 
 Checks run by CI:
