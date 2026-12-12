@@ -16,6 +16,7 @@ classifiers = [
 dependencies = [
     "openai>=3.68",
     "pydantic>=2.7",
+    "pyoxigraph>=0.5.14",
     "typer>=0.15",
 ]
 
