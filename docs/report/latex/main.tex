@@ -1,0 +1,195 @@
+% =====================================================================
+%  Exploring Representations of Narratives in Knowledge Graphs
+%  Kyrylo Pylinskyi -- Jagiellonian University, Krakow
+%  Build:  latexmk -pdf main.tex     (pdflatex + bibtex)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- encoding, fonts, layout ----------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+\setlength{\parskip}{0.35em}
+
+% ---------- tables, lists, captions ----------------------------------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{threeparttable}
+\usepackage{float}
+\usepackage[inline]{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+
+% ---------- symbols ---------------------------------------------------
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{wasysym}
+\newcommand{\fullc}{\CIRCLE}         % fully supported
+\newcommand{\halfc}{\LEFTcircle}     % partially / indirectly supported
+\newcommand{\nonec}{\Circle}         % not supported
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\st}{\ding{72}}
+\newcommand{\stars}[1]{\ifcase#1 --\or\st\or\st\st\or\st\st\st\or\st\st\st\st\or\st\st\st\st\st\fi}
+
+% ---------- graphics --------------------------------------------------
+\usepackage{xcolor}
+\definecolor{jublue}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{B45309}
+\definecolor{soft}{HTML}{EEF2F7}
+\definecolor{codebg}{HTML}{F7F7F5}
+\definecolor{codecomment}{HTML}{6B7280}
+\definecolor{codekw}{HTML}{1F4E79}
+\definecolor{codestr}{HTML}{9A3412}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=soft,colframe=jublue,
+  boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title=#1}
+
+% ---------- code listings ---------------------------------------------
+\usepackage{listings}
+\lstdefinelanguage{TriG}{
+  morekeywords={PREFIX,VERSION,GRAPH,a,BASE},
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+}
+\lstdefinelanguage{SPARQL}{
+  morekeywords={PREFIX,SELECT,DISTINCT,WHERE,GRAPH,OPTIONAL,FILTER,NOT,EXISTS,
+    BIND,AS,ORDER,BY,GROUP,UNION,COALESCE,IF,BOUND,STR,STRAFTER,REPLACE,
+    CONCAT,GROUP_CONCAT,separator,LIMIT,DESC,ASK,a},
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+}
+\lstdefinelanguage{SCG}{morecomment=[l]{//}, sensitive=false}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestr},
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{black!15}, framesep=3pt,
+  breaklines=true, breakatwhitespace=false, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, tabsize=2,
+  xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt,
+  captionpos=b, upquote=true
+}
+\renewcommand{\lstlistingname}{Listing}
+
+% ---------- references, links -----------------------------------------
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{2pt}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\usepackage{xurl}
+\usepackage[nameinlink,capitalise]{cleveref}
+\crefname{lstlisting}{Listing}{Listings}
+
+% ---------- convenience macros ----------------------------------------
+\newcommand{\sct}{SNOMED~CT}
+\newcommand{\term}[1]{\textit{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\todo}[1]{\textcolor{accent}{\textbf{[#1]}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% =====================================================================
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\large Jagiellonian University in Krak\'ow\par}
+  \vspace{0.3cm}
+  {\normalsize Project report\par}
+  \vspace{2cm}
+  {\LARGE\bfseries Exploring Representations of Narratives\\[0.25em] in Knowledge Graphs\par}
+  \vspace{0.8cm}
+  {\large A Comparative Review Towards a Human--LLM--NKG Interaction System,\\ with a Case Study on \sct{}\par}
+  \vspace{2cm}
+  {\Large Kyrylo Pylinskyi\par}
+  \vspace{0.5cm}
+  {\normalsize December 2026\par}
+  \vfill
+  \begin{minipage}{0.86\textwidth}
+    \small
+    \textbf{Keywords:} Narratives $\cdot$ Knowledge Graphs $\cdot$ Ontologies $\cdot$
+    Narrative Knowledge Graphs $\cdot$ Perspectives $\cdot$ \sct{} $\cdot$
+    RDF~1.2 $\cdot$ SPARQL $\cdot$ Large Language Models
+    \par\vspace{0.6em}
+    \textbf{Conventions.} Citations give the published page numbers of each
+    source (for \citet{lippolis2026}, the pages of the manuscript).
+    Short quotations are marked with quotation marks; everything else is
+    paraphrased. The examples use a fictitious patient and clinician.
+    \sct{} identifiers are given for illustration and should be checked
+    against the current release before reuse.
+  \end{minipage}
+\end{titlepage}
+
+\begin{abstract}
+\noindent
+Knowledge graphs (KGs) record what happened, but they say little about what
+an event meant to the people involved or from whose point of view a statement
+is made. This report examines how narratives can be represented in Semantic
+Web knowledge graphs. It is the first step of a project on a Human--LLM--NKG
+interaction system, in which a Narrative Knowledge Graph (NKG) mediates
+between a person and a large language model (LLM). I compare ten
+representations: the event-centric ontologies SEM, DOLCE/DUL, CIDOC-CRM and
+FARO; the Narrative Ontology; the EDM proxies and GRaSP; the named-graph and
+PROV pattern of Shoilee et al.; the Cognitive Perspectivisation pattern of
+Gangemi and Presutti; and the NKG proposal of Lippolis and Do Valle Miranda.
+The models are classified by the narrative level they reach, the RDF
+mechanism they use, and their implementation maturity. The maturity scale is
+taken from Chang and Mostafa's review of 651 studies on the use of \sct{} in
+2020--2025. I also discuss that review in more detail. It shows how \sct{}
+developed from a coding system into a knowledge base used for KG construction
+and AI, how clinical narratives are reduced to codes in that process, and
+that there is still no evidence that \sct{} improves patient outcomes. The comparison suggests that established models cover facts and events well, but not perspective and narrative. Drawing on Krahn's reading of Gadamer, I argue that the NKG is best seen as
+a record of the meeting between the person's perspective and the model's,
+which must neither merge the perspectives nor isolate them. Overall, the
+models that can represent perspective and narrative are the least mature, and the most mature ones (\sct{}, CIDOC-CRM)
+represent facts. The report ends with a proposed design for the project's NKG
+and a plan for evaluating its use with LLMs.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-methodology}
+\input{sections/04-taxonomy}
+\input{sections/05-models}
+\input{sections/06-snomed}
+\input{sections/08-comparison}
+\input{sections/09-kg-vs-nkg}
+\input{sections/10-llm}
+\input{sections/11-discussion}
+\input{sections/12-conclusion}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+
+\end{document}

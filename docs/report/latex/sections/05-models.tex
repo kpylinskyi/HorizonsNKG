@@ -1,0 +1,333 @@
+% =====================================================================
+\section{Model-by-model analysis}\label{sec:models}
+% =====================================================================
+
+For each model I describe what it was designed for, its main classes and
+properties, which narrative requirements it covers, and its strengths and
+weaknesses. To make the models easier to compare, every snippet encodes the
+same disputed statement about a fictitious long-COVID patient: \emph{according to Anna, the relapse was caused by returning to work}. The usual prefixes are assumed.
+Star ratings and requirement counts are taken from
+\citet[Table~7]{blin2024}.
+
+% ---------------------------------------------------------------------
+\subsection{\sct{} as a domain KG}\label{sec:model-snomed}
+
+\sct{} is a clinical reference terminology used to record, exchange and
+analyse health data (\cref{sec:bg-snomed}). It consists of concepts,
+descriptions, \emph{is-a} and attribute relationships with
+description-logic definitions, post-coordinated expressions and context
+attributes. It covers entity types such as findings, procedures, body
+structures and organisms, and its context model records presence, time and
+subject. It has nothing for event sequences, storylines, goals or the
+perspective of whoever made a statement.
+
+Its strengths are coverage, logical definitions, mature tools (terminology
+servers, ECL editors) and integration with HL7 FHIR and common data
+models~\citep[pp.~1803--1805]{chang2026}. Its purpose is to make meanings
+uniform, so when two coders read the same case differently, the difference
+is treated as coding variation~\citep[p.~1807]{chang2026}. It is also
+licensed, large and complex. \Cref{sec:snomed} discusses it in more detail.
+
+% ---------------------------------------------------------------------
+\subsection{Simple Event Model (SEM)}\label{sec:model-sem}
+
+SEM is a small, domain-independent model that describes events by who
+(\code{sem:Actor}), where (\code{sem:Place}), when (\code{sem:Time}) and what
+(\code{sem:Event})~\citep{vanhage2011}. Its main properties are
+\code{sem:hasActor}, \code{sem:hasPlace}, \code{sem:hasTime},
+\code{sem:hasBeginTimeStamp}, \code{sem:subEventOf} and
+\code{sem:eventType}. It also has constraints (\code{sem:Role},
+\code{sem:View}, \code{sem:Temporary}) that qualify statements;
+\code{sem:accordingTo} gives the authority behind a view.
+
+\begin{lstlisting}[language=TriG]
+ex:st1 a rdf:Statement, sem:View ;
+    rdf:subject ex:returnToWork ; rdf:predicate faro:causes ; rdf:object ex:relapse ;
+    sem:accordingTo ex:anna .
+\end{lstlisting}
+
+SEM has four stars and covers seven requirements~\citep[p.~144]{blin2024}.
+It can express perspectives with \code{sem:View} and blank nodes, and
+\citeauthor{blin2024} consider it enough for narratives with simple
+requirements~\citep[pp.~143, 145]{blin2024}. It is easy to learn and has
+been reused in EventKG, DIVE and ECG~\citep[p.~141]{blin2024}. Among the
+highly rated generic models it is the only one with a built-in notion of
+view, and for this reason \citet[Table~8]{blin2024} recommend it for the
+perspectives in their social media case (I3).
+
+On its own, SEM cannot link separate events or events of the same type, and
+Blin proposed adding Allen's temporal relations, causal links and
+\code{dbo:alongside}~\citep[p.~30]{dekok2024}. Views use the old RDF
+reification vocabulary, which needs four triples per statement, and a view
+records only who holds it. There is no place for the holder's community,
+the evidence or the framing.
+
+% ---------------------------------------------------------------------
+\subsection{DOLCE and DUL}\label{sec:model-dul}
+
+DOLCE is a foundational ontology for linguistic and cognitive
+engineering~\citep{borgo2022}. DUL, short for DOLCE+DnS Ultralite, is a simpler OWL
+version combined with the Descriptions and Situations (DnS)
+pattern~\citep[p.~142]{blin2024}. Its main classes include
+\code{dul:Event}, \code{dul:Agent}, \code{dul:Situation},
+\code{dul:Description} and \code{dul:Concept}, and its properties include
+\code{dul:satisfies},
+\code{dul:isSettingFor} and \code{dul:defines}. An n-ary relation is
+represented as a situation that satisfies a description, and a description
+can be linked to the agent who conceptualises it.
+
+\begin{lstlisting}[language=TriG]
+ex:annasExplanation a dul:Description ;
+    dul:describes ex:relapse ; dul:isConceptualizedBy ex:anna ;
+    dul:defines ex:overexertionAsCause .
+ex:relapseSituation a dul:Situation ;
+    dul:satisfies ex:annasExplanation ; dul:isSettingFor ex:relapse, ex:returnToWork .
+\end{lstlisting}
+
+DOLCE and DUL have five stars and cover 21 of the 23 requirements, more
+than any other ontology in the review~\citep[p.~144]{blin2024}. The DnS
+pattern separates a situation from the descriptions it satisfies, which is
+close to what a perspective needs. Many ontologies extend DUL, among them
+SOSA, F and EPFDO~\citep[p.~142]{blin2024}. The price is complexity. Users
+have to design their own patterns, for perspectives among other things,
+which takes time and expertise~\citep[pp.~143--144]{blin2024}, and the
+resulting queries pass through long chains of situations and descriptions.
+
+% ---------------------------------------------------------------------
+\subsection{CIDOC-CRM}\label{sec:model-cidoc}
+
+CIDOC-CRM is an event-centric reference model for cultural heritage and an
+ISO standard since 2006~\citep{doerr2003}; \citep[p.~129]{shoilee2023}. Its
+classes include \code{E5 Event}, \code{E7 Activity}, \code{E8 Acquisition},
+\code{E10 Transfer of Custody}, \code{E39 Actor}, \code{E53 Place} and
+\code{E52 Time-Span}, with properties such as \code{P14 carried out by},
+\code{P7 took place at} and \code{P9 consists of}. \code{E13 Attribute
+Assignment} records the act of assigning an attribute, including who did it.
+
+\begin{lstlisting}[language=TriG]
+ex:assignment1 a crm:E13_Attribute_Assignment ;
+    crm:P14_carried_out_by ex:anna ;
+    crm:P140_assigned_attribute_to ex:relapse ;
+    crm:P177_assigned_property_of_type faro:causes ;
+    crm:P141_assigned ex:returnToWork .
+\end{lstlisting}
+
+CIDOC-CRM has five stars and covers eleven requirements; it is specific to
+its domain~\citep[p.~144]{blin2024}. FRBRoo, ArCo and the Narrative Ontology
+are among the ontologies built on it~\citep[p.~142]{blin2024}. It makes
+distinctions that matter for disputed histories. For example, it separates
+legal ownership (\code{E8}) from physical custody (\code{E10}), which
+\citet[p.~135]{shoilee2023} use to model looted objects. Many resource KGs
+use it, including BiographySampo, ArCo and Wind in Our
+Sails~\citep[p.~141]{blin2024}. However, if different views are simply added
+to a CIDOC-CRM graph, the statements pile up without any record of where
+they came from, so the model alone is not enough for multiple
+perspectives~\citep[p.~129]{shoilee2023}. It is also hard to reuse outside
+cultural heritage~\citep[p.~144]{blin2024}.
+
+% ---------------------------------------------------------------------
+\subsection{FARO}\label{sec:model-faro}
+
+FARO is an ontology of relations between events that brings temporal,
+causal and more specific relations into one vocabulary~\citep{rebboud2022}.
+Its object properties, in the namespace \url{http://purl.org/faro/}, include
+\code{faro:causes}, \code{faro:enables}, \code{faro:prevents},
+\code{faro:\allowbreak intends\_to\_cause}, \code{faro:before} and
+\code{faro:\allowbreak contrasting\_version\_of}. There is also a FARO
+dataset of sentences annotated with these relations, for example
+(\emph{laws}, \emph{prevent}, \emph{abuse})~\citep[p.~31, Table~1]{dekok2024}.
+
+\begin{lstlisting}[language=TriG]
+ex:returnToWork faro:causes  ex:relapse .
+ex:pacing       faro:enables ex:followUp .
+\end{lstlisting}
+
+FARO has four stars and covers five requirements, including goals, states
+and conditions, which few highly rated ontologies cover~\citep[pp.~145--146]{blin2024}.
+It has the most detailed set of relations between events, from temporal
+order to causing, preventing, enabling and intending~\citep[p.~30]{dekok2024},
+and it can be used directly as a target for relation extraction, as
+\citet{dekok2024} show. Its relations are plain binary triples, though. A
+causal claim cannot say who makes it, so if two people give different causes
+for the same event, the graph simply states both.
+
+% ---------------------------------------------------------------------
+\subsection{Narrative Ontology}\label{sec:model-no}
+
+The Narrative Ontology represents narratives in digital libraries as
+networks of events linked by time, cause and part--whole relations, together
+with the way the narrator organises them~\citep{meghini2021}. It is built on
+CIDOC-CRM and EC; \citet[p.~142]{blin2024} place it in group 2b. An earlier
+version covered narratological notions such as fabula, plot and
+narration~\citep[p.~141]{blin2024}. Because Blin et al.\ excluded group 2b
+from their comparison, there is no score for it in their coverage table.
+Judging from its design, it covers events, their relations and the
+storyline.
+
+It is one of the few explicitly narrative models (L3) that is based on a
+standard, and \citet[p.~6]{lippolis2026} name it as one of the starting
+points for the narrative part of an NKG. Each narrative has one narrator's
+view, and perspective and metaphor are not modelled as such. It is used
+mainly in the digital library community.
+
+% ---------------------------------------------------------------------
+\subsection{Europeana Data Model proxies and GRaSP}\label{sec:model-edm}
+
+Both models keep descriptions of the same thing from different sources
+apart. In EDM, each data provider contributes a proxy for a heritage object
+and attaches its metadata to the proxy instead of the object
+itself~\citep[pp.~509--510]{vanerp2021}; \citep{isaac2013}. In the
+NewsReader project, GRaSP puts the statements extracted from each news
+report into a named graph and attaches provenance and the source's
+perspective to it~\citep[p.~510]{vanerp2021}; \citep{fokkens2017}. Both cover
+provenance and a coarse kind of perspective: the provider or the source
+document.
+
+EDM is used in production by Europeana, and the idea behind both models is
+easy to understand. A proxy, however, describes the object as a whole and
+cannot be tied to one statement~\citep[p.~129]{shoilee2023}. The ``voice'' is
+that of a data provider and not of a community or a cultural position.
+\citet[p.~510]{vanerp2021} also note that these models are already difficult
+to query, even for experts.
+
+% ---------------------------------------------------------------------
+\subsection{Named graphs and PROV-O for polyvocal provenance (Shoilee et al.)}\label{sec:model-shoilee}
+
+\citet[p.~127]{shoilee2023} model the provenance of ethnographic heritage
+objects. Their model has to hold competing accounts of how an object was
+acquired and record who made each claim and on what sources. The
+requirements come from semi-structured interviews with five provenance
+experts and from six provenance reports, and were turned into nine
+competency questions. The model was then tested on six objects used during
+design and five new ones~\citep[pp.~130--137]{shoilee2023}.
+
+The object and its chain of custody are modelled in CIDOC-CRM. Legal
+transfers are \code{E8 Acquisition}; looting, doubtful gifts and other
+transfers without legal basis are \code{E10 Transfer of Custody}; the type
+of transfer is given by sub-activities linked with \code{P9 consists of}.
+Each view is stored in its own named graph. The graph is a
+\code{prov:Entity} generated by a research \code{prov:Activity}, which is
+associated with a \code{prov:Agent}~\citep[pp.~135--137]{shoilee2023}.
+
+\begin{lstlisting}[language=TriG]
+GRAPH g:annaView { ex:returnToWork faro:causes ex:relapse . }
+g:annaView a prov:Entity ;
+    prov:wasAttributedTo ex:anna ; prov:wasGeneratedBy ex:interview1 .
+\end{lstlisting}
+
+For the six design objects the graph has about 1,780 triples (1,786 in the
+text, 1,778 in Table~3) in 31 named graphs; for the five test objects, 1,290
+triples in 27 named graphs. The shapes were checked with ShEx, and all nine
+competency questions could be answered in SPARQL, although some had to be
+interpreted first~\citep[pp.~138--140]{shoilee2023}.
+
+The model uses only existing standards and keeps the history of the object
+apart from the history of the data. It supports versions, so the latest
+research result can be retrieved with one query (their CQ9), and with the
+\code{GRAPH} keyword a user can ask for a single account or for all of
+them~\citep[p.~137]{shoilee2023}. The authors point out that competing
+statements cannot be weighted, certainty cannot be expressed, and a statement
+cannot be marked as no longer accepted~\citep[pp.~140--141]{shoilee2023}.
+Attribution works per graph, so a graph that mixes sources cannot attribute
+individual triples. Narrative structure and metaphor are outside the scope of
+the model, and the domain vocabulary (AAT) has no terms for unethical
+acquisitions~\citep[p.~141]{shoilee2023}.
+
+% ---------------------------------------------------------------------
+\subsection{Cognitive Perspectivisation (Gangemi and Presutti)}\label{sec:model-cp}
+
+\citet{gangemi2022} give a formal, frame-based account of perspectives and a
+method to extract them from text. The central relation,
+\emph{CognitivePerspectivation}, describes a situation in which a
+conceptualizer has an attitude towards a cut of an eventuality, taken from
+some background knowledge and seen through a lens, possibly in contrast with
+another cut~\citep[pp.~214--216]{gangemi2022}. The relation can take a
+variable number of arguments and is implemented with the ``SuperDuper''
+pattern, which uses Descriptions and Situations together with OWL punning so
+that the relation exists both as a frame and as a class of
+occurrences~\citep[p.~214]{gangemi2022}. Lenses can be values, stories or
+narratives~\citep[Fig.~16.1]{gangemi2022}. The frame is aligned with FrameNet
+frames such as \emph{Attributed\_information} and \emph{Differentiation}
+through Framester~\citep[pp.~217--218]{gangemi2022}; see also
+\citet{gangemi2016framester}.
+
+\begin{lstlisting}[language=TriG]
+ex:cpAnna a cp:CognitivePerspectivation ;
+    cp:byConceptualizer ex:anna ;   cp:onEventuality ex:illnessCourse ;
+    cp:fromBackground g:events ;    cp:usingLens mf:Journey ;
+    cp:withAttitude ex:hope ;       cp:featuringCut ex:cutProgress .
+ex:cutProgress cp:contrasts ex:cutStableSymptoms .
+\end{lstlisting}
+
+For extraction, sentences are parsed by FRED into frame-based KGs. Rules
+then assign the CP roles: the attitude comes from modal expressions, the
+conceptualizer from the agent of a verb of saying, and so on. The graph is
+extended with background knowledge by what the authors call semiotic
+drifting. Their example compares \emph{Tax $\otimes$ Relief} with
+\emph{Tax $\otimes$ Investment}~\citep[pp.~219--225]{gangemi2022}; on FRED
+see \citet{gangemi2017fred}.
+
+Of the models in this report, CP is the only one that describes a
+perspective as an act with a lens and a contrast. A metaphorical framing can
+be described in the same terms, which makes CP useful for NKGs. It is also
+connected to linguistic resources and to an extraction pipeline. On the other
+hand, it has only been demonstrated on two sentences, and the authors say
+that the rule-based assignment of roles needs more work before it can handle
+complex networks of perspectives~\citep[p.~225]{gangemi2022}. The ontology
+has since been republished with different local names~\citep{contropersp},
+so the vocabulary is not yet stable.\footnote{The local names in my snippets
+follow Fig.~16.1 of the chapter. The 2025 CONTRO republication uses the
+namespace \url{https://w3id.org/contro/persp\#} with terms such as
+\code{Perspectivisation}, \code{Conceptualiser}, \code{Lens} and \code{Cut}.}
+
+% ---------------------------------------------------------------------
+\subsection{Narrative Knowledge Graphs (Lippolis and Do Valle Miranda)}\label{sec:model-nkg}
+
+\citet[p.~5]{lippolis2026} want a representation that can be processed
+formally, can hold perspectival and ambiguous content, and is tied to the
+people and communities whose standpoint it expresses. They propose to extend
+standard RDF/OWL in three directions~\citep[pp.~5--6]{lippolis2026}.
+
+The first is perspective-annotated named graphs, which address
+situatedness. Every assertion is linked to a perspective node that describes
+the community, epistemic tradition, temporal and cultural context and
+evidence behind it. Techniques for tracking changes over time are reused for
+perspectives, so the question asked of a statement is ``from whose
+standpoint is this true?'' instead of ``when is this true?''. RDF~1.2 triple
+terms allow annotation at the level of single statements, and PROV-O and
+nanopublications can be used alongside.
+
+The second is narrative ontologies. The same events can be told as different
+narratives by different people. Here the authors build on Ciotti and on the
+Narrative Ontology.
+
+The third is metaphorical frames, which address ambiguity. A frame links an
+experiential source domain to an abstract target domain and is grounded in
+FrameNet, Framester and Amnestic Forgery~\citep{gangemi2018amnestic}, so that
+two different framings of the same thing can be told apart formally.
+
+\begin{lstlisting}[language=TriG]
+ex:c3 rdf:reifies <<( ex:returnToWork faro:causes ex:relapse )>> ;
+    nkg:fromPerspective ex:perspAnna ;
+    nkg:evidentialBasis "personal experience of overexertion"@en .
+ex:perspAnna a nkg:Perspective ; nkg:holder ex:anna ;
+    nkg:community ex:longCovidPeerGroup ; nkg:activeFrame ex:frameJourney .
+\end{lstlisting}
+
+As designed, an NKG would cover all requirements in \cref{tab:requirements}
+as well as metaphor and the revision of framings over time. It is the only
+proposal that combines perspective, narrative and metaphor and places them in
+an interaction loop with an LLM. The paper gives use cases in cultural
+heritage, healthcare and LLM evaluation~\citep[pp.~6--8]{lippolis2026}, and
+it uses existing standards (RDF~1.2, PROV-O) instead of a new formalism.
+
+It is a position paper, and there is no implementation, vocabulary or
+evaluation yet. Several questions are open. How detailed should perspective
+nodes be? Can RDF~1.2 queries be kept usable for non-experts, given that
+simpler polyvocal models are already hard to query~\citep[p.~510]{vanerp2021}?
+How can perspectives and metaphors be extracted reliably from a
+conversation? How should personal subgraphs be protected when they are
+combined~\citep[p.~6]{lippolis2026}? And how can the narrative layer be
+linked to domain standards such as CIDOC-CRM or \sct{} while staying
+separate from them (\cref{sec:snomed-nkg})? The \code{nkg:} vocabulary in
+this report is my own sketch and is not part of the proposal.

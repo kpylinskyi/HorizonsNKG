@@ -1,0 +1,229 @@
+% =====================================================================
+\section{Case study: \sct{}}\label{sec:snomed}
+% =====================================================================
+
+This section discusses the review by \citet{chang2026} in relation to the
+project. The review does not deal with narratives. I include it because it
+gives figures on how a semantic standard developed from a coding system into
+widely used infrastructure, and because it shows how that infrastructure
+handles narrative text. Unless stated otherwise, all figures in this section
+come from \citet{chang2026}.
+
+\subsection{Scope and main results}
+
+The review covers 651 articles published between October 2020 and June
+2025 and compares them with the authors' previous review, which covered
+January 2015 to September 2020~\citep[pp.~1798--1799]{chang2026};
+\citep{chang2021}. Leaving out non-operational papers, most articles came
+from the United States (188) and the United Kingdom (92). The UK had only 10
+papers in 2015--2020; the authors attribute the increase mainly to national
+data repositories coded in \sct{}, such as the Clinical Practice Research
+Datalink (CPRD)~\citep[pp.~1801, 1806]{chang2026}. Alimentary and
+hepatobiliary disorders (52 papers) became the largest clinical domain,
+COVID-19 (47) was second although it did not exist as a domain before 2020,
+and cancer (42) dropped from first to third place~\citep[p.~1801, Table~3]{chang2026}.
+SNOMED International published coronavirus concepts in January 2020 and
+issued interim releases during the pandemic; the authors see this as
+evidence that the terminology can adapt quickly, while the pandemic also
+exposed limits of the existing infrastructure~\citep[p.~1806]{chang2026};
+\citep{snomedcovid}.
+
+\subsection{From encoding data to using it}
+
+Compared with 2015--2020, more papers fell into the mature categories:
+Implementation (172 papers, 26.4\%) and Evaluation/Commodity (208, 32.0\%).
+Theoretical and Predevelopment papers decreased in number and as a
+share~\citep[pp.~1798, 1801]{chang2026}. The largest usage category is the
+retrieval and analysis of patient data that are already coded in \sct{}
+(186 papers). These data come mostly from national registries and cohorts
+(94, including All of Us with 23 and CPRD with 12), commercial registries
+(52) and hospital data warehouses (36)~\citep[pp.~1804--1805]{chang2026}.
+
+The users of the terminology have also changed. Before 2020 it was used
+mainly to code and store clinical information. Since then, according to the
+authors, it is increasingly used as a graph-based knowledge base for
+semantic inference in AI applications, and its users now include software
+developers and data scientists, who hardly appeared in the previous
+review~\citep[p.~1806]{chang2026}.
+
+\subsection{\sct{} used as a knowledge graph}\label{sec:snomed-kg}
+
+The authors added a new usage category, encoding methodologies (40
+papers), for studies that propose new ways of using the graph structure of
+\sct{} as a knowledge base~\citep[pp.~1800, 1803]{chang2026}. Of these, 28
+used the subject--predicate--object triples from the \sct{} relationship
+files. Four proposed new methods for finding biomedical entities in free
+text, three mapped relations into an embedding space, and eleven built
+knowledge graphs from \sct{} triples. Embeddings were used to predict
+missing relations in two studies and for terminology binding in
+three~\citep[pp.~1804--1805]{chang2026}. Two studies combined several
+biomedical ontologies, including \sct{}, into one knowledge graph of
+phenotype networks~\citep[p.~1805]{chang2026}. Eleven further studies used
+\sct{} descriptions as lexicons in NLP pipelines, mostly for entity
+recognition, and one used temporal relationship features from \sct{} to
+classify the interval relation between pairs of medical events in health
+records~\citep[p.~1805]{chang2026}; \citep{sujansky2023}. The additional
+search in ACM and IEEE shows the same tendency. Of 137 technical papers, 54
+(39.4\%) were implementations, and about half of those were encoding
+methodologies for entity recognition and KG construction. Another 51
+(37.2\%) mentioned \sct{} only as an example of a baseline knowledge graph
+model~\citep[p.~1806]{chang2026}.
+
+So the technical community now treats \sct{} as a KG. The review also says
+that its ontological features can make machine learning models and LLMs
+less of a black box~\citep[p.~1806]{chang2026}, and expects it to support
+neurosymbolic approaches that make AI easier to explain and
+interpret~\citep[p.~1807]{chang2026}; see also \citet{confalonieri2025}.
+\citet[p.~3]{lippolis2026} describe KGs in general in the same way, as an
+explicit layer against which model output can be checked. In their view,
+however, a KG of facts can only do this for the factual part of what people
+mean.
+
+\subsection{What happens to narrative text}\label{sec:snomed-narr}
+
+\sct{} is applied to narrative text all the time, but only as input. In the
+usage category ``used for classifying or coding'' (76 papers), the largest
+subcategory is free-text clinical notes and narratives
+(38)~\citep[Table~4]{chang2026}. Concepts were extracted with existing tools
+such as EHRead (10 studies), MedCAT (7), cTAKES (3) and MetaMap (3). BERT-type
+models (9) and LLMs (2) are replacing older machine-learning methods for
+entity extraction, but 13 studies still extracted concepts by hand so that
+domain experts could check the results~\citep[p.~1805]{chang2026}. Other
+sources were food corpora, family-history lexicons and social media posts,
+which one study analysed with \sct{} semantic types~\citep[p.~1805]{chang2026};
+\citep{xin2025}.
+
+In all these studies a text goes in and a set of codes comes out. How the
+patient described a symptom, the order in which things happened to them, and
+what they think caused it are not part of the output. This is not a fault of
+the pipelines; such information simply has no place in the target
+representation. \citet[p.~1805]{chang2026} also cite an interview and
+observation study by \citet{golburean2025}, whose title refers to physicians'
+``dual perspectives'' on the move from free text to structured, standardised
+documentation. \citet{ostherr2023}, whom \citet[p.~7]{lippolis2026} cite,
+calls this the data/narrative divide.
+
+A milder version of the same process is the use of interface
+terminologies. Between 2020 and 2025, more studies mapped local interface
+terminologies to \sct{}, which the authors interpret as \sct{} becoming the
+standard layer for clinical concepts from many local
+sources~\citep[p.~1801]{chang2026}. Fourteen papers on design questions
+discussed how interface terminologies can be used together with \sct{} when
+data are recorded~\citep[Table~4]{chang2026}. In the terms of
+\citet[p.~508]{vanerp2021}, a local vocabulary is a voice, and mapping it to
+the reference terminology deliberately merges it with others.
+
+\subsection{Perspective in \sct{}}\label{sec:snomed-perspective}
+
+There are three places where interpretation enters \sct{} or its use.
+
+The first is the context model. The \emph{Situation with explicit context}
+hierarchy (\cref{lst:swec}) records whether a finding is present, absent or
+uncertain, when it applies and whom it concerns~\citep{snomedswec,snomedcontext}.
+This describes the situation of the finding in relation to the person the
+record is about, and the values come from a closed list. Who made the
+statement, from which tradition and on what evidence is not recorded in the
+terminology; that is left to the information model around it, for example
+the asserter of a FHIR \code{Condition}. In the terms used for NKGs, \sct{}
+can say something about the situation of the content, but nothing about the
+situation of the speaker.
+
+The second is coding variation. There is little guidance on choosing the
+best concept for a given clinical situation, so both new and experienced
+users develop their own habits, and codes vary~\citep[p.~1807]{chang2026}.
+Variation among expert coders had already been measured
+earlier~\citep{andrews2007}. A new usage category, ``assess code use and
+activity'' (15 papers), studies how codes are used in practice, and research
+has moved from checking the logical structure of \sct{} (terminology
+analysis fell from 36 to 22 papers) to studying how clinicians use
+it~\citep[pp.~1805--1807]{chang2026}. From the point of view of a standard,
+inconsistent coding defeats the purpose of standardisation~\citep[p.~1807]{chang2026}.
+From the point of view of an NKG, some of the variation may reflect
+different readings of the same case. If the record kept who chose which code
+and why, part of what now counts as noise would become usable information,
+and the standard code would still be shared.
+
+The third is the logical layer itself. \citet{ceusters2023} use Basic Formal
+Ontology to axiomatise \sct{} disorders, in a paper whose title asks whether
+there should be ``room for interpretation'', and \citet{pengput2024} study a
+first-order logic framework for translating what Chang and Mostafa call the
+terminological perspective of \sct{} on patient data~\citep[p.~1803]{chang2026}.
+
+\subsection{What NKGs can learn from \sct{}}\label{sec:snomed-lessons}
+
+Read as the history of a semantic standard that succeeded, the review
+suggests several points for the NKG work (RQ5).
+
+\sct{} became widely used through integration with other systems: FHIR
+resources and profiles (21 papers), common data models (14), terminology
+servers, ECL and post-coordination tools, and national
+registries~\citep[pp.~1803--1805]{chang2026}. An NKG would need similar
+support: a small reusable vocabulary, shape definitions (ShEx or SHACL),
+serialisations that existing tools can read, and query templates. The growth
+of the Evaluation/Commodity category came from other people using data that
+were already coded~\citep[p.~1801]{chang2026}. For NKGs, the equivalent would
+be perspective annotations that are actually used later, for example to
+condition or evaluate an LLM.
+
+No study in the review showed that \sct{} directly improved patient
+outcomes, only two looked at operational outcomes, and the authors see this
+as an obstacle to acceptance~\citep[p.~1807]{chang2026}. NKG research should
+therefore plan from the start how to measure benefit (\cref{sec:llm-eval}).
+One of those two studies found that more specific \sct{} codes explained more
+of the variance in length of stay for pneumonia patients than established
+clinical indicators~\citep[p.~1806]{chang2026}; \citep{roberts2024}. Detail
+that looks redundant can carry information, which supports keeping the
+details of a narrative instead of summarising them.
+
+A standard needs consistent codes, while an NKG needs to hold different
+interpretations. Putting both into one layer would serve neither purpose
+well, so in an NKG the perspectives should be stored next to the standard
+codes. Versions also matter. The COVID-19 interim releases show that
+meanings sometimes have to change quickly~\citep[p.~1806]{chang2026}. In an
+NKG a framing changes with the speaker as well as over time, and earlier
+framings should remain available~\citep[p.~6]{lippolis2026}.
+
+Finally, the review credits \sct{} with making AI more
+explainable~\citep[p.~1806]{chang2026}. An explanation is always given to
+someone, though. A KG of facts can justify that a code applies to a case, but
+it cannot tell whether an answer fits the way a particular patient
+understands their illness. That is the part an NKG is meant to add.
+
+\subsection{\sct{} as the clinical layer of a healthcare NKG}\label{sec:snomed-nkg}
+
+In the healthcare use case of \citet[p.~7]{lippolis2026}, the patient's
+account of the illness becomes a subgraph annotated with her perspective.
+Symptoms are nodes, beliefs about causes are edges, metaphors are frame
+mappings, and the course of the illness is a sequence in time. This subgraph
+is linked to the clinical knowledge layer but kept separate from it.
+\Cref{tab:division} shows how I would divide the work when that layer is
+\sct{}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Proposed division of work between \sct{} and the NKG in healthcare.}
+\label{tab:division}
+\begin{tabularx}{\textwidth}{@{}L{2.8cm} Y Y@{}}
+\toprule
+\textbf{Aspect} & \textbf{\sct{} layer} & \textbf{NKG layer}\\
+\midrule
+Clinical meaning & concepts and logical definitions (e.g.\ \code{1119303003} Post-acute COVID-19) & reuses the concepts by IRI and does not redefine them\\
+Lay expressions & interface terms mapped to concepts & keeps the original words (``brain fog'') and links them with \code{skos:relatedMatch}\\
+Context of a finding & finding, temporal and subject context (closed value sets) & kept as is\\
+Who makes a statement & outside the terminology (information model) & perspective node with holder, community, epistemic tradition and evidence\\
+Disputed claims & one code per record; disagreement appears as coding variation & unasserted triple terms, one reifier per perspective\\
+Events and course & dates on records & SEM events with FARO temporal and causal links\\
+Story & -- & a narrative per teller, with ordered episodes and the teller's own words\\
+Framing & -- & metaphorical frames (\textsc{journey}, \textsc{battle}, \textsc{management})\\
+Change & releases of the terminology & PROV revisions of narrative graphs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+This division rests on three decisions. The NKG refers to \sct{} concepts by
+their IRIs, but stores its own statements about them in separate graphs. A
+lay expression is linked to the closest concept with a mapping property that
+does not claim equivalence, so the difference between the patient's words and
+the code can still be queried. And the context
+attributes of \sct{} are kept apart from perspective nodes, because the
+former describe the finding and the latter describe the speaker.

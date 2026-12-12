@@ -1,0 +1,102 @@
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+\subsection{Motivation}
+
+\citet[p.~1]{lippolis2026} begin their paper with a distinction between two
+kinds of truth. One is the truth of what happened, which can be checked,
+recorded and retrieved. The other is the truth of what an event meant to
+someone and of the story they tell about it. Cognitive science makes a
+similar distinction between semantic memory, which holds general facts, and
+episodic memory, which holds personal experience organised as
+narrative~\citep[p.~2]{lippolis2026}; see also \citet{tulving1972}.
+
+Knowledge graphs (KGs) were built for the first kind of truth. They record
+who did what, when and where, and which class an entity belongs to.
+\citet[p.~2]{lippolis2026} describe them as ``structurally blind to the
+perspectival, narrative, metaphorical texture'' of human meaning-making.
+Large language models (LLMs) pick up some of this texture from the text they
+are trained on, but they keep no explicit record of the perspective they
+take, the community whose assumptions they repeat, or the narrative frame
+they use to organise an answer~\citep[p.~3]{lippolis2026}. KGs are often
+proposed as a way to ground LLM output in checkable facts, but a standard KG
+only holds facts~\citep[p.~3]{lippolis2026}.
+
+People use narratives to make sense of events, and \citet[p.~133]{blin2024}
+argue that systems able to build and use narratives would be more
+human-centred. At the same time, they
+note that little work has tried to find the elements that all narrative
+representations share, such as events and agents, or to bring the existing
+models together~\citep[p.~134]{blin2024}. \citet[pp.~29--30]{dekok2024} add
+the generation side: pre-trained language models produce fluent text, but
+their knowledge has gaps, they inherit social biases, and they lose coherence
+over long texts. KGs are machine-readable, and generating text from them is
+a well-studied task~\citep[p.~30]{dekok2024}.
+
+\subsection{Project context}
+
+The long-term aim of the project is an interaction system in which a person
+talks to an LLM through a Narrative Knowledge Graph
+(NKG)~\citep[pp.~3, 6]{lippolis2026}. The NKG stores the perspectives and
+narrative context gathered during the conversation, passes them to the model
+with each request, and is updated after each answer (\cref{sec:llm},
+\cref{fig:triangle}). To build such a system we first need to know how
+narratives can be represented in a KG, which existing models cover which
+parts of the problem, and what is still missing. This report deals with that
+first step.
+
+\subsection{Why include \sct{}?}
+
+Healthcare is one of the three use cases that \citet[p.~7]{lippolis2026}
+give for NKGs. A patient's account of an illness, with its metaphors and lay
+terms, should be linked to clinical knowledge but kept separate from it. In
+clinical information systems, clinical knowledge is now very often encoded
+in \sct{}, which \citet[p.~1798]{chang2026} call the most comprehensive
+multilingual clinical terminology. Their review of 651 studies published
+between 2020 and 2025 is relevant to this project for three reasons.
+
+First, the review describes how \sct{} changed from a coding system into a
+graph-based knowledge base that is used to build KGs and to support
+explainable AI~\citep[pp.~1806--1807]{chang2026}. It is a documented case of
+a semantic resource that became part of everyday infrastructure. Second, it
+shows what this infrastructure does with narrative text: clinical notes are
+processed to extract codes, and the story itself is not
+kept~\citep[p.~1805]{chang2026}. Third, the review classifies studies by
+implementation maturity (Theoretical, Predevelopment, Implementation,
+Evaluation/Commodity)~\citep[pp.~1799--1800]{chang2026}. I reuse this scale
+to compare how far each narrative model has got from proposal to actual use.
+
+\subsection{Research questions}
+
+\begin{description}[leftmargin=2.6em,labelwidth=2.2em]
+  \item[RQ1] How do existing Semantic Web models represent narratives?
+  \item[RQ2] How can these models be classified, and what are their advantages and disadvantages?
+  \item[RQ3] What does an NKG add over a standard KG, in capabilities and applications?
+  \item[RQ4] How do these representations interact with LLMs, and which of them can serve as the NKG layer of a Human--LLM--NKG system?
+  \item[RQ5] What can be learned from the adoption of \sct{}, and how should a healthcare NKG relate to it?
+\end{description}
+
+\subsection{Contributions}
+
+The report makes four contributions. It classifies narrative
+representations along three axes: the narrative level a model reaches
+(L0--L5), the syntactic mechanism it uses, and its implementation maturity,
+the last adapted from \citet{chang2026} (\cref{sec:taxonomy}). It analyses
+ten representations using the same set of questions (\cref{sec:models}). It
+reads the \sct{} review from the point of view of narrative representation
+(\cref{sec:snomed}). Finally, it compares
+the models and discusses what the comparison means for the planned system,
+including a proposed design and evaluation plan
+(\cref{sec:comparison,sec:kgvsnkg,sec:llm}).
+
+\subsection{Structure of the report}
+
+\Cref{sec:background} introduces knowledge graphs, the requirements of
+narrative representation, the concepts from hermeneutics that NKGs build on,
+and the structure of \sct{}. \Cref{sec:method} describes the method.
+\Cref{sec:taxonomy} presents the classification and \cref{sec:models} the
+individual models. \Cref{sec:snomed} discusses \sct{}. \Cref{sec:comparison} compares the
+models, \cref{sec:kgvsnkg} compares KGs and NKGs, and \cref{sec:llm} covers
+LLMs. \Cref{sec:discussion,sec:conclusion} discuss open problems and
+conclude.

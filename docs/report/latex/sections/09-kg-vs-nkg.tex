@@ -1,0 +1,96 @@
+% =====================================================================
+\section{KG versus NKG: capabilities and applications}\label{sec:kgvsnkg}
+% =====================================================================
+
+\Cref{tab:kgvsnkg} compares a standard KG, a clinical terminology used as
+a KG (\sct{}) and an NKG. \sct{} is a well-developed KG of facts, and most of
+what it does not do is what the NKG proposal adds.
+
+\begin{table}[ht]
+\centering\small
+\caption{Capabilities of a standard KG, a clinical terminology KG (\sct{}) and an NKG. Based on \citet{lippolis2026} and \citet{chang2026}.}
+\label{tab:kgvsnkg}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm} Y Y Y@{}}
+\toprule
+\textbf{Capability} & \textbf{Standard KG} & \textbf{\sct{}} & \textbf{NKG}\\
+\midrule
+Kind of truth & factual: what happened & clinical meaning: what a finding or procedure is & factual + experiential: what it meant, to whom\\
+Memory analogue & semantic memory & semantic memory (clinical) & semantic + episodic memory\\
+Key question & what is true? when? & which concept applies? & from whose standpoint is this true?\\
+Perspective & implicit or absent & fixed context (presence, time, subject) & first-class perspective node per assertion\\
+Plurality & conflicting claims overwritten or both asserted & one code per record; differences are ``coding variation'' & conflicting accounts coexist as attributed, unasserted claims\\
+Ambiguity & noise to resolve & resolved by concept choice & kept explicit through metaphorical frames\\
+Narrative structure & events, sometimes sub-events and 4W & none; free-text narratives are mined for codes & narratives per teller, ordered episodes\\
+Change over time & versioning of facts & release versions & revised framings kept as auditable layers\\
+Role with LLMs & factual grounding & grounding, gold standard, entity linking, explainability & perspectival and narrative conditioning, evaluation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lippolis and Do Valle Miranda describe three applications, and the
+literature reviewed here suggests two more.
+
+In cultural heritage, objects often have disputed histories. The same
+ethnographic object can be a scientific specimen, a sacred ancestral object
+and evidence of colonial violence, and each of these readings has its own
+metaphors and moral frame~\citep[pp.~6--7]{lippolis2026}. Polyvocal models
+such as that of \citet{shoilee2023} record that these views exist side by
+side. An NKG on top of CIDOC-CRM would also record how each view is told as
+a narrative and how it changes~\citep[p.~7]{lippolis2026}.
+
+In healthcare, the patient's account of the illness is stored as a subgraph
+annotated with her perspective and linked to the clinical layer, which it
+does not replace. A query for the patient's perspective returns her
+narrative, and a query across perspectives shows where she and the clinician
+disagree~\citep[p.~7]{lippolis2026}. \Cref{sec:snomed-nkg} shows how this can work with \sct{} as the clinical layer.
+
+For LLM evaluation, benchmarks with fixed factual answers can be passed by
+memorising them. An NKG-based evaluation would accept the answers that are
+valid for a given perspective. Since the combinations of situation,
+perspective and frame are practically unlimited, new test items can be
+generated when needed, and provenance can help reveal
+memorisation~\citep[pp.~7--8]{lippolis2026}.
+
+News and social media are a fourth application. Claims about the same event
+from different sources, as in use case I3 of \citet{blin2024} or in the
+NewsReader project~\citep[p.~510]{vanerp2021}, can be stored as attributed,
+unasserted claims, and FARO's \code{contrasting\_version\_of} can link
+versions of the same event. A fifth is historical question answering and
+storytelling. Narrative graphs with detailed causal relations led to more
+adequate generated stories in the study of \citet{dekok2024}
+(\cref{sec:llm-dekok}). An NKG would add the choice of whose story is told.
+
+\subsection{The NKG as a place where horizons meet}\label{sec:nkg-mediator}
+
+\citet[p.~6]{lippolis2026} describe the NKG as the layer that mediates
+between the person and the LLM. Read through the account of the fusion of horizons by \citet{krahn2009}
+(\cref{sec:bg-herm}), this needs one clarification. The graph itself
+does not understand anything; understanding happens in the conversation.
+What the graph does is keep a record of the space between the two sides,
+which in an ordinary chat is lost after each turn.
+
+Both sides of the conversation have a horizon. The person brings their
+experience, their metaphors and their version of events. The LLM has a
+horizon too, but a diffuse one: \citet[p.~3]{lippolis2026} describe it as an
+average of the interpretations in the training data, which the model does not
+make explicit. The NKG records who asserts what, from which position and
+through which metaphor, where the accounts differ, and how the story has
+changed. With this record the model can answer from a stated position instead
+of from nowhere in particular.
+
+Krahn's two mistaken positions also describe the two ways in which such a
+mediator can fail. If everything is reduced to one ontology or one code, the
+patient's ``fog'' becomes \code{84229001 |Fatigue|} and her perspective is
+absorbed. This is the commensurabilist failure. A terminology such as \sct{}
+works this way by design and for good reasons (\cref{sec:snomed-perspective}),
+which is why the NKG keeps its own layer next to it. If, on the other hand,
+each perspective is stored in its own graph with no shared entities and no
+links, every view stays on its own and no meeting takes place. This is the
+incommensurabilist failure.
+
+The design used in this report tries to keep the graph between the two.
+Perspectives are linked through shared events and domain concepts but are not
+merged. Lay words are connected to codes with a mapping property that does
+not claim equivalence. Disagreements are searched for explicitly, disputed claims are stored without being asserted, and
+earlier versions of a narrative are kept, since in Gadamer's sense an
+understanding is never final.

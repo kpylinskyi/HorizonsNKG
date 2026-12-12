@@ -1,0 +1,129 @@
+% =====================================================================
+\section{Methodology}\label{sec:method}
+% =====================================================================
+
+The report is based on a close reading of eight papers, a comparison of the
+models they describe, and a small example that I implemented and queried.
+Two of the papers are literature reviews, and I reuse parts of their
+methods: the review of narrative representations by \citet{blin2024} and the
+review of \sct{} use by \citet{chang2026}.
+
+\subsection{Reference study 1: structured representations for narratives}\label{sec:method-blin}
+
+\citet[pp.~134--136]{blin2024} interviewed nine people from the MUHAI EU
+project in six open interviews of about 20 minutes, one per domain
+(\cref{tab:interviews}). They asked which elements the participants' narratives
+need and why, which data structure is needed, what the narratives are used
+for, and for one example narrative~\citep[p.~135]{blin2024}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Interview domains, narrative examples and application scenarios. Adapted from \citet[Table~1]{blin2024}.}
+\label{tab:interviews}
+\begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
+\toprule
+\textbf{Id} & \textbf{Domain} & \textbf{Narrative example} & \textbf{Application}\\
+\midrule
+I1 & History & Main happenings of the French Revolution & Question answering on historical events\\
+I2 & Biomedical science & PICO claims (Population, Intervention, Comparison, Outcomes) & Reasoning and decision support\\
+I3 & Social media analysis & Twitter claims about the Russo-Ukrainian conflict & Insights from user-generated content\\
+I4 & Robotic kitchen & Robot executing a recipe & Cooking task execution\\
+I5 & Arts and literature & Questions raised when reading a text or painting & Interpretive question answering\\
+I6 & Cognitive science & Importance of values in beliefs & Modelling belief systems\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The literature review searched titles and abstracts in seven venues (SWJ,
+JWS, ISWC, ESWC, EKAW, K-CAP, KGSWC) with the query \emph{narrative OR
+event-centric}, followed by snowballing. Of 735 screened papers, 61 were
+included: 45 present ontologies, 15 present resource KGs, and one presents
+both~\citep[pp.~139--140]{blin2024}. The ontologies were rated with a
+five-star scheme for vocabularies, an extension of Berners-Lee's Linked Data
+stars~\citep[p.~143]{blin2024}. One star is given for human-readable
+documentation that can be dereferenced, two for machine-readable axioms,
+three for links to other vocabularies, four for available metadata, and five
+when other vocabularies link to it. The authors list the limits of their
+study: all interviewees came from one project, all narratives were text- or
+sensor-based, a check mark in their coverage table does not say how many
+relations an ontology offers for a requirement, and the star rating is their
+only quality measure~\citep[pp.~135, 145, 147--148]{blin2024}.
+
+\subsection{Reference study 2: the use of \sct{}, 2020--2025}\label{sec:method-chang}
+
+\citet[p.~1799]{chang2026} searched PubMed and Embase for articles published
+between 25~September 2020 and 30~June 2025. They used the same queries as in
+their review of 2015--2020~\citep{chang2021} and a classification scheme
+that goes back to \citet{lee2014}. Papers were excluded if they did not
+mention \sct{} in the main text, were not in English, or were abstracts only;
+preprints were accepted if their methods were sound. Of 1,139 records after
+removing duplicates, 651 articles were included~\citep[p.~1801]{chang2026}.
+Each paper received one focus category, ordered by implementation maturity,
+and one usage category within it. Where more than one fitted, the more mature
+one was chosen~\citep[p.~1799]{chang2026}. The two authors classified the
+first 100 articles separately to agree on the rules, and the first author
+classified the rest~\citep[p.~1801]{chang2026}. A later search in the ACM
+Digital Library and IEEE Xplore added 137 technical
+articles~\citep[p.~1806]{chang2026}. \Cref{tab:focus} lists the focus
+categories. I use them as the maturity axis of the classification in
+\cref{sec:axis-maturity}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Focus categories of \citet[Table~1]{chang2026} (adopted there from \citet{lee2014}), in order of implementation maturity, with the number of papers in 2020--2025~\citep[Table~4]{chang2026}.}
+\label{tab:focus}
+\begin{tabularx}{\textwidth}{@{}l Y r@{}}
+\toprule
+\textbf{Focus category} & \textbf{Definition (paraphrased)} & \textbf{$n$ (\%)}\\
+\midrule
+Theoretical & \sct{} is discussed as a terminology system, not yet implemented in clinical or operational settings & 22 (3.4)\\
+Predevelopment & \sct{} is assessed for whether it can be used as a standard in full-scale implementation & 144 (22.1)\\
+Implementation & \sct{} is used in projects or operational settings & 172 (26.4)\\
+Evaluation/Commodity & the effects of \sct{} in operation are evaluated, or its role has shifted from encoding data to \emph{using} data already coded in it & 208 (32.0)\\
+Non-operational & \sct{} is only mentioned as an example, or appears in letters, editorials, surveys or reviews & 105 (16.1)\\
+\midrule
+Total & & 651\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The authors note two limitations. Abstracts were excluded, although many
+retrospective registry studies are published only as abstracts, and grey
+literature such as talks at the SNOMED CT Expo could not be analysed
+systematically~\citep[p.~1807]{chang2026}. I would add a third: after the
+first 100 papers, one author classified the remaining articles alone, so
+no inter-rater agreement is reported for the full set.
+
+\subsection{Method of this report}\label{sec:method-ours}
+
+I started from the ontologies retained by \citet{blin2024}
+(\cref{tab:coverage}) and selected the event-centric models that are most
+relevant to the project: SEM, DOLCE/DUL, CIDOC-CRM and FARO. I added the
+Narrative Ontology and several approaches to perspective that Blin et al.\ do
+not treat as a separate group: the proxies of the Europeana Data Model (EDM)
+and GRaSP, both discussed by \citet{vanerp2021}, the named-graph pattern of
+\citet{shoilee2023}, the Cognitive Perspectivisation (CP) pattern of
+\citet{gangemi2022}, and the NKG proposal of \citet{lippolis2026}. \sct{} is
+included as an example of a mature domain KG that represents facts.
+
+For each model I looked at the narrative requirements it covers
+(\cref{tab:requirements}), the syntactic mechanism it uses
+(\cref{tab:constructs}), its five-star rating where one exists, how it
+handles situatedness, plurality, ambiguity and metaphor, its implementation
+maturity (\cref{tab:focus}), the available tools and how hard it is to
+query, and the role it could play when an LLM is involved.
+
+When making recommendations I follow the five steps of
+\citet[pp.~145--146]{blin2024}. One identifies the requirements, works out
+which KR formalisms they need, chooses ontologies that cover them (preferring
+highly rated ones), extends the best match while keeping to web standards,
+and builds a new ontology only if nothing fits. The same authors advise
+choosing ontologies that cover the needed requirements well over the largest
+ones~\citep[p.~147]{blin2024}.
+
+To make the models easier to compare, I encode the same disputed statement about a fictitious patient with each of them (\cref{sec:models}).
+
+The comparison is qualitative and relies on the published descriptions of
+the models. I did not re-rate the ontologies with the five-star scheme. The interaction with LLMs is discussed
+on the basis of the literature; \cref{sec:llm-eval} proposes how it could be
+measured.

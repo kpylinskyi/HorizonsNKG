@@ -1,0 +1,248 @@
+% =====================================================================
+\section{Background}\label{sec:background}
+% =====================================================================
+
+\subsection{Knowledge graphs}\label{sec:bg-kg}
+
+\citet{hogan2021} define a knowledge graph as a graph of data meant to
+collect and convey knowledge about the world, in which nodes stand for
+entities and edges for relations between them. On the Semantic Web the data
+model is RDF. An RDF graph is a set of (subject, predicate, object) triples
+whose terms are IRIs, literals or blank nodes. Classes, properties and axioms
+are written in RDFS and OWL, and the data are queried with SPARQL. In this
+report the ontology (the schema) is kept apart from the instance data that
+use it.
+
+Two further parts of the RDF standards are used below. A named graph is a
+set of triples identified by an IRI, so that other triples can describe the
+set as a whole, for instance its source~\citep{carroll2005}. A collection of
+named graphs is an RDF dataset, usually written in TriG. RDF~1.2 adds triple
+terms and reifiers~\citep{rdf12}. A triple term is a triple used as the
+object of another triple; it is not asserted. A reifier is a resource that
+stands for a statement and can carry annotations about it. Provenance is
+usually described with PROV-O, whose main classes are \code{prov:Entity},
+\code{prov:Activity} and \code{prov:Agent}~\citep{provo2013}.
+
+\citet[p.~134]{blin2024} call a KG whose ontology is populated with data
+about a narrative a narrative graph. Compared with plain text, it can be
+queried and reasoned over at a finer level of detail. \citet[p.~30]{dekok2024}
+describe a narrative graph as having two parts: each event with its 4W (who,
+what, when, where), and the temporal and causal links between events. There
+is no agreement yet on which data model suits such graphs best: plain RDF,
+named graphs or RDF-star~\citep[p.~134]{blin2024}.
+
+\citet[p.~137]{blin2024} list the knowledge-representation (KR) formalisms
+that narratives may need, ordered by complexity: basic (binary relations
+without variables), n-ary (relations among more than two entities),
+variables, higher-order (statements about statements), temporal, epistemic
+(knowledge and beliefs about knowledge), causal, and rules.
+\Cref{tab:constructs} shows which KG constructs support which formalisms.
+
+\begin{table}[ht]
+\centering\small
+\caption{KG, query and rule constructs and the KR formalisms they support. Adapted from \citet[Table~3]{blin2024}.}
+\label{tab:constructs}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{Construct} & \textbf{Description} & \textbf{Formalisms supported}\\
+\midrule
+Simple KG (RDF) & plain $(s,p,o)$ triples & basic, temporal, causal\\
+Blank node & nodes without an IRI & n-ary, variables\\
+Singleton property & triples annotated through a unique property & n-ary\\
+Reification & statement nodes & higher-order, temporal, epistemic\\
+Named graph & grouped triples & higher-order\\
+Labelled property graph & key--value pairs on nodes and edges & higher-order, temporal, epistemic\\
+Hyper-relational graph (RDF-star) & \code{<<s p1 o1>> p2 o2} & higher-order, temporal, epistemic\\
+Query & -- & variables\\
+Rule & -- & temporal, epistemic, rules\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The constructs have different costs. Reification is standard RDF but
+verbose. Named graphs are compact but need many identifiers. RDF-star is more
+efficient but, when \citeauthor{blin2024} wrote, was not widely
+supported~\citep[p.~146]{blin2024}. RDF~1.2 turns the RDF-star idea into a
+standard. Because a triple term is not asserted, a dataset can contain two
+incompatible claims, each attributed to its source, without stating that
+either is true~\citep[pp.~5, 7]{lippolis2026}. The design proposed in \cref{sec:llm-design} depends on this.
+
+\subsection{Narratives and their requirements}\label{sec:bg-narr}
+
+A narrative is often defined, in simplified form, as a sequence of
+events~\citep[p.~134]{blin2024}. Historians and cognitive scientists
+describe its main elements with an extended set of ``five Ws'': who, what,
+where, when and why~\citep[p.~135]{blin2024}. \citet[p.~5]{lippolis2026},
+following Ricoeur, treat narrative as the way in which experience in time
+becomes understandable as identity, cause and change.
+
+From six interviews in six domains, \citet[pp.~135--137]{blin2024} derive a
+list of requirements. Agents are animate entities; they have types (for
+example an active agent with a goal, or a passive spectator), properties and
+roles in events. Objects are physical or abstract things that are not
+agents, also with types, properties and roles. Locations are the places
+where events happen, together with relations between places. Provenance is
+the origin of the data or statements, including the original narrative text.
+Events and actions were central in every interview. An action is carried out
+by an agent and can have pre- and post-conditions, whereas an event simply
+happens. Events have types and properties, and are linked by part--whole,
+temporal (for instance Allen's interval relations~\citep{allen1983}) and
+causal relations. The last group, which the authors call narrative dynamics,
+holds the elements that connect a narrative and move it forward: scripts
+(patterns of related event sequences), storylines (concrete sequences),
+states, goals (states an agent wants), outcomes or effects, perspectives
+(different interpretations of the same event) and conditions.
+
+\begin{table}[ht]
+\centering\small
+\caption{Frequency of narrative requirements in the six interviews of \citet{blin2024} and the KR formalisms they require. Adapted from \citet[Table~2]{blin2024}.}
+\label{tab:requirements}
+\begin{tabular}{@{}l c l@{}}
+\toprule
+\textbf{Requirement} & \textbf{Interviews (of 6)} & \textbf{KR formalisms required}\\
+\midrule
+Agents & 6 & basic, n-ary\\
+Objects & 2 & basic, n-ary\\
+Locations & 4 & basic, n-ary\\
+Provenance & 3 & higher-order\\
+Events / actions & 6 & basic, n-ary, temporal, causal\\
+Narrative dynamics & 6 & variables, higher-order, epistemic, rules\\
+\quad script & 4 & variables, rules\\
+\quad storyline & 1 & higher-order\\
+\quad state & 3 & higher-order\\
+\quad goal & 2 & higher-order, epistemic\\
+\quad outcome/effect & 1 & higher-order, epistemic\\
+\quad perspective & 3 & higher-order, epistemic\\
+\quad conditions & 3 & variables, rules\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As \cref{tab:requirements} shows, agents, objects and locations need only
+basic or n-ary representations, while events and especially narrative
+dynamics need more complex formalisms~\citep[p.~137]{blin2024}. Perspective,
+which NKGs are built around, needs higher-order and epistemic representation.
+Plain triples cannot express it (\cref{tab:constructs}).
+
+\subsection{Concepts from hermeneutics}\label{sec:bg-herm}
+
+Hermeneutics is the theory and practice of interpretation. Its starting
+point is that meaning is produced by someone who interprets a text or an
+object from a particular position~\citep[p.~4]{lippolis2026}. Gadamer's
+``fusion of horizons'' describes how meaning arises when an interpreter's
+assumptions meet a new text~\citep[p.~3]{lippolis2026}.
+\citet[p.~4]{lippolis2026} and \citet[pp.~3--4]{kommers2026} both build on
+three ideas from this tradition.
+
+The first is situatedness. Every interpretation is made by someone in a
+particular historical and cultural situation. \citet[p.~4]{lippolis2026}
+call a knowledge representation that leaves this out ``epistemically
+dishonest'', because it implicitly claims to describe the world from
+nowhere in particular. \citet[p.~3]{kommers2026} observe that AI interfaces
+often present the model as if it had such a neutral, all-seeing position.
+
+The second is plurality. Several interpretations of the same thing can be
+valid at the same time even when they contradict each other.
+\citet[p.~4]{lippolis2026} stress that this is not relativism, since some
+interpretations are better supported than others. \citet[p.~3]{kommers2026}
+put the point as ``one person's bias is another person's values''.
+
+The third is ambiguity. Even within one perspective, a text can support more
+than one reasonable reading. Both papers treat this as something to keep and
+work with, not something to eliminate~\citep[p.~4]{lippolis2026};
+see also \citet[p.~4]{kommers2026}.
+
+\citet{krahn2009} offers a reading of the fusion of horizons that is useful
+for this project. He places it between two positions that he considers
+mistaken. The first, which he calls commensurabilism and finds in the
+Romantic hermeneutics of Schleiermacher and Dilthey, aims at a complete and
+final understanding of the other, with the author's intention as the one
+correct meaning. In the end, the other is absorbed into the interpreter's
+own terms~\citep[ch.~1]{krahn2009}. The second, incommensurabilism, which he
+attributes to Caputo following Levinas, treats the other as wholly other.
+Krahn argues that this fails too: if there is no common ground at all, the
+interpreter can neither hear the other nor answer
+back~\citep[sec.~2.1.3]{krahn2009}. For Gadamer, a horizon is a limit that
+can be crossed~\citep[sec.~2.1.1]{krahn2009}, and the fusion of horizons is
+not a merger in which one side swallows the other. Gadamer describes it as
+``rising to a higher universality'' that goes beyond the particular
+position of both sides, and Krahn stresses that the interpreter is changed
+by the encounter as much as the other~\citep[sec.~2.1.2]{krahn2009}. Meaning
+produced in this way is never finished; it changes with every new
+encounter~\citep[sec.~2.2]{krahn2009}. In the last part of his thesis Krahn
+applies the same structure to politics. Colonialism corresponds to
+commensurabilism and nativism to incommensurabilism, while Homi Bhabha's
+``third space'', which Krahn models on translation, corresponds to the
+fusion of horizons~\citep[ch.~3]{krahn2009}.
+
+Metaphor is an important special case. In the account of
+\citet{lakoff1980}, a metaphor carries the structure of a concrete source
+domain over to an abstract target domain. \citet[pp.~2, 5]{lippolis2026}
+give the example of a patient who sees an illness as a \textsc{battle} and a
+physician who sees it as a \textsc{dysfunction to be managed}. The two
+framings lead to different ideas of who acts, what counts as a good outcome,
+and what the illness means.
+
+\citet[p.~4]{kommers2026} call generative models ``context machines'',
+because they predict what fits a given context. Their outputs are therefore
+situated, plural and ambiguous by design. The authors propose that
+evaluation should be repeated over several interactions, should involve
+people, and should take cultural context into account as well as the model's
+output~\citep[pp.~5--6]{kommers2026}. \citet[pp.~211--213]{gangemi2022}
+approach perspective formally. In their account of cognitive
+perspectivisation, a person steps back from a situation and describes it so
+that one part of it, the ``cut'', is seen through a ``lens'', usually in
+contrast with other possible cuts. \citet[p.~508]{vanerp2021} use the term
+``voice'' for the cultural, historical or social perspective from which data
+are produced, and argue that the Semantic Web should be able to identify,
+represent and show such voices.
+
+\subsection{\sct{}}\label{sec:bg-snomed}
+
+Since healthcare is one of the NKG use cases and \sct{} is discussed at
+length in \cref{sec:snomed}, this subsection describes how the terminology
+is built. The description follows SNOMED International's
+documentation~\citep{snomedswec,snomedcontext,snomedecl}.
+
+\sct{} is released as files of concepts, descriptions and relationships.
+Each concept has a numeric identifier (SCTID). Its descriptions are a fully
+specified name, a preferred term and synonyms in each language. Concepts
+are arranged in top-level hierarchies such as \emph{Clinical finding},
+\emph{Procedure}, \emph{Body structure} and \emph{Situation with explicit
+context}. The \code{116680003 |Is a|} relationship forms a polyhierarchy.
+Attribute relationships, such as \emph{Finding site}, \emph{Associated
+morphology} and \emph{Causative agent}, define concepts in terms of other
+concepts. On the web a concept has the IRI
+\url{http://snomed.info/id/{SCTID}}, and HL7 FHIR identifies the code system
+as \url{http://snomed.info/sct}.
+
+Concept definitions are axioms in a description logic of the
+$\mathcal{EL}$ family~\citep{baader2005}, on which the OWL~2~EL profile is
+based. A reasoner can therefore compute the inferred hierarchy in polynomial
+time. Seen from the Semantic Web, \sct{} is a large OWL ontology combined
+with a large curated vocabulary.
+
+A clinical meaning can be recorded with one pre-coordinated concept or with
+a post-coordinated expression, in which a concept is refined by
+attribute--value pairs. The Expression Constraint Language (ECL) selects sets
+of concepts; for example, \code{<< 84229001 |Fatigue|} selects Fatigue and all
+its descendants~\citep{snomedecl}.
+
+By default, a finding written in a health record is assumed to be present,
+to concern the patient and to be current. Concepts in the \emph{Situation
+with explicit context} hierarchy change these defaults with four attributes:
+\emph{Associated finding} (or procedure), \emph{Finding context} (for
+example known present or known absent), \emph{Temporal context}, and
+\emph{Subject relationship context}, which says whom the finding
+concerns~\citep{snomedswec,snomedcontext}. \Cref{lst:swec} gives a
+post-coordinated expression stating that fatigue is currently present in the
+patient. This mechanism comes up again in \cref{sec:snomed-perspective},
+since it is the nearest thing to a perspective that \sct{} has.
+
+\begin{lstlisting}[language=SCG,caption={A post-coordinated \sct{} expression with explicit context (compositional grammar).},label={lst:swec}]
+243796009 |Situation with explicit context| :
+  { 246090004 |Associated finding|          = 84229001  |Fatigue| ,
+    408729009 |Finding context|             = 410515003 |Known present| ,
+    408731000 |Temporal context|            = 410512000 |Current or specified time| ,
+    408732007 |Subject relationship context| = 410604004 |Subject of record| }
+\end{lstlisting}

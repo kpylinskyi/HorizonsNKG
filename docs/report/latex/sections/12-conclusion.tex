@@ -1,0 +1,56 @@
+% =====================================================================
+\section{Conclusion and future work}\label{sec:conclusion}
+% =====================================================================
+
+This report compared ways of representing narratives in Semantic Web
+knowledge graphs, as a first step towards a system in which an NKG mediates
+between a person and an LLM. The answers to the research questions are
+summarised below.
+
+Existing models represent narratives in several ways (RQ1). SEM, DOLCE/DUL
+and CIDOC-CRM describe events with their agents, places and times. FARO adds
+temporal and causal relations between events. The Narrative Ontology and
+other narrative-centric ontologies describe narratological structure. EDM,
+GRaSP, the pattern of Shoilee et al.\ and the CP pattern keep separate views
+in proxies, named graphs or perspectivisation patterns. Only the NKG proposal
+combines perspective, narrative and metaphor.
+
+The models can be classified by narrative level, syntactic mechanism and
+implementation maturity (RQ2). Models that express more about perspective
+and narrative tend to be less mature (\cref{fig:map}). The event-centric
+standards are mature and reused, but leave narrative dynamics to the user.
+The polyvocal patterns use only standards, but attribute statements per graph
+and do not model narrative or metaphor. The CP pattern describes perspective
+most precisely, but has hardly been tested (\cref{tab:extended,tab:proscons}).
+
+Compared with a standard KG, an NKG adds attribution of single statements to
+perspectives, opposing claims that are stored without being asserted,
+narratives told by particular people, metaphorical framing, and a record of
+how a framing was revised (RQ3, \cref{tab:kgvsnkg}). The design in \cref{sec:llm-design} expresses all of these with RDF~1.2, PROV-O, SEM and FARO; implementing and testing it is the next step of the project. Following \citet{krahn2009}, the NKG is
+best understood not as something that understands, but as a record of the
+space where the person's horizon and the model's meet. It has to avoid two
+failures: absorbing one perspective into another, and keeping perspectives so
+far apart that they never meet (\cref{sec:nkg-mediator}).
+
+Regarding LLMs (RQ4), narrative graphs with more detailed relations led to
+more adequate generated text~\citep{dekok2024}, and clinical KGs are already
+used to ground, benchmark and explain language models~\citep{chang2026}. All
+of these uses concern facts. I proposed a combination of existing models for
+the NKG layer (\cref{sec:llm-design}) and four measures for evaluating it:
+factual correctness, correct attribution, fit with the user's framing, and
+the effect on the user (\cref{sec:llm-eval}).
+
+\sct{} became infrastructure through integration with FHIR, data models and
+terminology servers, and because others reused the coded data; it is now
+also used as a KG in AI work~\citep{chang2026} (RQ5). It reduces narratives
+to codes, has only a fixed notion of context, and there is still no evidence
+that it improves patient outcomes. A healthcare NKG should therefore link to
+\sct{} while keeping its own data separate, store lay expressions and
+perspectives next to the codes, and plan from the start how its benefit will
+be measured (\cref{sec:snomed-lessons,sec:snomed-nkg}).
+
+In future work I plan to define and publish the small NKG vocabulary with
+SHACL shapes and documentation; to implement the design and test it on real narratives collected with consent, on public collections of illness narratives, and in the heritage domain using the data of \citet{shoilee2023}; to build the components for extraction and context
+selection; and to run a small user study following \cref{sec:llm-eval}, in
+which an LLM grounded only in \sct{} is compared with the same LLM working
+through an NKG.

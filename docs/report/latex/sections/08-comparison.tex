@@ -1,0 +1,159 @@
+% =====================================================================
+\section{Comparative analysis}\label{sec:comparison}
+% =====================================================================
+
+\subsection{Coverage of narrative requirements}
+
+\Cref{tab:coverage} repeats the main result of \citet{blin2024}: the star
+rating of each ontology they kept and how many of the 23 narrative
+requirements it can represent.
+
+\begin{table}[ht]
+\centering\small
+\caption{Five-star rating, number of narrative requirements covered (out of 23), event-centric (E) or narrative-centric (N), and domain specificity. Adapted from \citet[Table~7]{blin2024}. $^*$Unofficial names introduced by Blin et al.}
+\label{tab:coverage}
+\begin{tabular}{@{}l l c c c@{\hspace{2.2em}}l l c c c@{}}
+\toprule
+\textbf{Stars} & \textbf{Ontology} & \textbf{Req.} & \textbf{E/N} & \textbf{Dom.} &
+\textbf{Stars} & \textbf{Ontology} & \textbf{Req.} & \textbf{E/N} & \textbf{Dom.}\\
+\midrule
+\stars{5} & DOLCE & 21 & E & & \stars{4} & FARO & 5 & E & \\
+\stars{5} & DUL & 21 & E & & \stars{4} & LODE & 5 & E & \\
+\stars{5} & CIDOC-CRM & 11 & E & \cmark & \stars{3} & ABC & 8 & E & \\
+\stars{5} & EDM & 11 & E & \cmark & \stars{3} & ODY-ONT & 7 & N & \cmark\\
+\stars{5} & EO & 5 & E & & \stars{3} & Storytelling$^*$ & 5 & N & \cmark\\
+\stars{5} & EC & 2 & E & & \stars{2} & BBO & 7 & E & \cmark\\
+\stars{4} & ProppOntology & 13 & E & \cmark & \stars{2} & CRBOnto & 7 & N & \cmark\\
+\stars{4} & Enslaved & 10 & E & \cmark & \stars{1} & VLX-Stories & 11 & E & \cmark\\
+\stars{4} & SEO & 9 & E & \cmark & \stars{1} & Labyrinth$^*$ & 9 & N & \cmark\\
+\stars{4} & SEM & 7 & E & & \stars{1} & E & 7 & E & \\
+\stars{4} & Transmedia$^*$ & 7 & N & \cmark & \stars{1} & Mediation & 6 & N & \cmark\\
+ & & & & & \stars{1} & Emergent$^*$ & 6 & N & \cmark\\
+ & & & & & -- & BKOnto & 4 & N & \cmark\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\citet[pp.~143--145]{blin2024} draw several conclusions from this table.
+If a narrative consists of events without complex relations or narrative
+dynamics, an event-centric ontology such as SEM may be enough. Event-centric
+ontologies tend to have higher star ratings, but they cover fewer of the
+complex requirements. DOLCE and DUL cover the most requirements, but they are
+complex and hard to read. Domain-specific ontologies such as CIDOC-CRM, EDM
+and ProppOntology come next, but are difficult to reuse in other domains.
+Ontologies with low ratings, such as Mediation and Emergent$^*$, follow web
+standards less closely, which makes them harder to combine with other data.
+Narrative dynamics are covered by few ontologies. Among the four-star
+ontologies, SEO and Transmedia$^*$ cover scripts and storylines, SEM covers
+perspectives, and FARO covers goals, states and conditions; the other
+ontologies that cover dynamics have low ratings. The authors also point out
+that a check mark only means that a requirement can be represented. It says
+nothing about how many relations an ontology offers for
+it~\citep[p.~145]{blin2024}.
+
+\subsection{Recommendations per use case}
+
+\begin{table}[ht]
+\centering\small
+\caption{Ontology recommendations for the interview use cases. Adapted from \citet[Table~8]{blin2024}.}
+\label{tab:recs}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Id} & \textbf{Domain} & \textbf{Recommendation}\\
+\midrule
+I1 & History & DOLCE/DUL if using reification, FARO\\
+I2 & Biomedical science & PICO with FARO\\
+I3 & Social media analysis & as I1, plus SEM for perspectives\\
+I4 & Robotic kitchen & DUL or derived ontologies\\
+I5 & Arts and literature & ProppOntology, extending Emergent$^*$ if time permits\\
+I6 & Cognitive science & extend or create an ontology\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recommendations in \cref{tab:recs} depend on the KG construct that is
+used. If only reification is available, the n-ary patterns of DOLCE/DUL are
+the obvious choice. With named graphs or RDF-star, DOLCE/DUL can still cover
+the simple requirements and can be extended for the higher-order
+ones~\citep[p.~146]{blin2024}. The biomedical case (I2) gets the simplest
+recommendation, PICO with FARO, because it has few
+requirements~\citep[pp.~146--147]{blin2024}. That case is about claims in
+clinical research. In clinical practice the domain layer would more likely be
+\sct{} (\cref{sec:snomed}), and if the patient's own perspective is added,
+the case gains higher-order and epistemic requirements that neither PICO nor
+FARO covers.
+
+\subsection{Extending the comparison to perspective and narrative models}
+
+\Cref{tab:extended} adds the models that are not in the review of
+\citet{blin2024}, and two kinds of criteria they did not use: maturity and
+the concepts from hermeneutics.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Extended comparison: level (\cref{tab:levels}), maturity (Th = Theoretical, Pre = Predevelopment, Impl = Implementation, Com = Evaluation/Commodity) and support for perspective, plurality, narrative organisation, metaphor/framing, statement provenance (Prov.), standard conformance (Std.) and tooling. \fullc{} supported, \halfc{} partial or by user-defined pattern, \nonec{} not supported.}
+\label{tab:extended}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm} c c *{7}{C}@{}}
+\toprule
+\textbf{Model} & \textbf{Level} & \textbf{Maturity} & \textbf{Persp.} & \textbf{Plural.} & \textbf{Narrat.} & \textbf{Metaph.} & \textbf{Prov.} & \textbf{Std.} & \textbf{Tools}\\
+\midrule
+\sct{} & L0 & Com & \halfc & \nonec & \nonec & \nonec & \nonec & \fullc & \fullc\\
+SEM & L1 & Com & \halfc & \halfc & \halfc & \nonec & \halfc & \fullc & \halfc\\
+DOLCE / DUL & L1 & Com & \halfc & \halfc & \halfc & \halfc & \halfc & \fullc & \halfc\\
+CIDOC-CRM & L1 & Com & \halfc & \halfc & \halfc & \nonec & \halfc & \fullc & \fullc\\
+FARO & L2 & Impl & \nonec & \nonec & \halfc & \nonec & \nonec & \fullc & \halfc\\
+Narrative Ontology & L3 & Impl & \halfc & \nonec & \fullc & \nonec & \halfc & \fullc & \halfc\\
+EDM / GRaSP & L4 & Com/Impl & \halfc & \fullc & \nonec & \nonec & \fullc & \fullc & \halfc\\
+Shoilee et al. & L4 & Pre & \fullc & \fullc & \halfc & \nonec & \fullc & \fullc & \halfc\\
+CP pattern & L4 & Pre & \fullc & \fullc & \halfc & \halfc & \nonec & \fullc & \halfc\\
+NKG & L5 & Th & \fullc & \fullc & \fullc & \fullc & \fullc & \fullc & \nonec\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Advantages and disadvantages by family}
+
+\begin{table}[ht]
+\centering\small
+\caption{Summary of advantages and disadvantages per family of models.}
+\label{tab:proscons}
+\begin{tabularx}{\textwidth}{@{}L{2.7cm} Y Y@{}}
+\toprule
+\textbf{Family} & \textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+Terminologies (\sct{}) & logical definitions, very large coverage, mature tools, wide adoption, increasingly used as a KG in AI work & built to unify meaning; perspective only as fixed context; narratives are reduced to codes; licensed and complex\\
+Event-centric (SEM, DUL, CIDOC-CRM) & high star ratings, reuse, many resource KGs; DUL covers nearly every requirement & narrative dynamics weak or left to user patterns; perspectives only through reification or ad hoc patterns\\
+Event-relation (FARO) & detailed causal and temporal vocabulary; usable for extraction and text generation & binary triples without attribution; competing explanations are both stated as facts\\
+Narrative-centric (NO, Propp, Drammar) & explicit storyline and narratological notions & often domain-specific, lower ratings, single narrator\\
+Polyvocal (EDM, GRaSP, Shoilee) & standards only (named graphs, PROV); provenance and versioning; validated on real reports & graph- or record-level attribution; no weighting or certainty; no narrative or metaphor\\
+Perspectivisation (CP) & describes perspective with a lens and a contrast; linked to frames and to an extraction pipeline & two-sentence demonstration; complex pattern; unstable vocabulary\\
+NKG & combines perspective, narrative and metaphor; designed for use with an LLM; uses existing standards & no implementation or evaluation yet; query complexity; privacy of personal subgraphs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Applying the selection procedure to this project}\label{sec:selection}
+
+Applying the five steps of \citet[pp.~145--146]{blin2024} to the planned
+system gives the following result. The system needs agents, events with
+temporal and causal relations, storylines (a teller's ordered narrative),
+states and outcomes such as ``improving'', perspective and provenance. It
+also needs two things that are not in \cref{tab:requirements}: metaphorical
+framing and the revision of a framing over time.
+
+For events, basic, n-ary, temporal and causal formalisms are enough.
+Perspective, storyline and outcome need higher-order and epistemic ones
+(\cref{tab:requirements}), so the system needs higher-order representation at
+the level of single statements.
+
+Suitable ontologies exist for most parts: SEM for events and FARO for
+relations between events (both four stars), PROV-O for provenance, the
+Narrative Ontology for storylines, CP for perspectives, and Framester and
+Amnestic Forgery for frames. \sct{}, or CIDOC-CRM in the heritage domain,
+provides the domain concepts. No single ontology covers all of this, so the
+remaining step is to add a thin NKG vocabulary for perspective nodes,
+narratives and episodes, and metaphorical framings. It should reuse the
+ontologies above and add only what they lack. If it is published with
+documentation, axioms, links and metadata, it could reach three or four
+stars. \Cref{sec:llm-design} describes this combination as a design for the project.

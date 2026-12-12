@@ -1,0 +1,72 @@
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+% =====================================================================
+
+\subsection{Open problems in narrative representation}
+
+Several problems remain open. The first concerns narrative dynamics. Few
+highly rated ontologies cover scripts, goals, outcomes or
+perspectives~\citep[p.~145]{blin2024}, and \citet[p.~4]{lippolis2026} note
+that perspective, goal, outcome, conflict and changing interpretation are
+only partly modelled. Related to this, the models that can represent
+perspective and narrative are prototypes or proposals, while the standards
+that are actually in use represent facts and events (\cref{fig:map}).
+
+Existing polyvocal approaches record that several views exist, but not how
+each view is told as a narrative or framed by metaphor~\citep[p.~7]{lippolis2026}.
+Perspective is added as metadata to facts that are otherwise treated as
+fixed. Competing claims also cannot be weighted, and statements that are no
+longer accepted cannot be marked as such~\citep[pp.~140--141]{shoilee2023}.
+
+Representing perspective, goals and outcomes requires higher-order and
+epistemic formalisms (\cref{tab:requirements}), and each way of doing this in
+RDF (reification, named graphs, RDF-star or RDF~1.2) has
+drawbacks~\citep[pp.~138--139, 146]{blin2024}. Support for RDF~1.2 in triple
+stores is recent. Queries over perspectives and unasserted claims are likely to be demanding for someone who is not an expert, and
+\citet[p.~510]{vanerp2021} raise the same concern about simpler polyvocal
+models.
+
+\sct{} shows that successful semantic standards are designed to reduce
+variation. In the review, interpretation appears only as coding variation or
+as a question for formal ontologists~\citep[pp.~1803, 1807]{chang2026}. An NKG
+has to work alongside such standards without being absorbed into them. In the
+clinical literature, narratives are used as input for concept extraction (38
+studies on free-text notes)~\citep[Table~4]{chang2026}. I did not find any
+study among the reviewed papers that stores the narrative itself next to the
+codes. Neither the narrative models nor \sct{} have shown that their use
+improves outcomes for the people concerned~\citep[p.~1807]{chang2026}.
+
+The idea of the NKG as a meeting place (\cref{sec:nkg-mediator}) contains a
+tension of its own. Writing a narrative down as triples fixes it more firmly
+than a conversation does, while Krahn, following Gadamer, stresses that
+meaning is never finished~\citep[sec.~2.2]{krahn2009}. Keeping earlier
+versions and letting the person correct the graph reduces this tension, but
+does not remove it.
+
+Generating text from narrative graphs also has limitations. There is little
+training data for causal relations, the selection step only considers the
+main event, and automatic metrics do not capture
+adequacy~\citep[pp.~33--34, 37]{dekok2024}.
+
+The evidence behind the reviewed models is narrow. The requirements of
+\citeauthor{blin2024} come from one project and from text- or sensor-based
+narratives~\citep[pp.~135, 147--148]{blin2024}. Those of
+\citeauthor{shoilee2023} come from five experts in one
+domain~\citep[p.~130]{shoilee2023}. The \sct{} review leaves out abstracts and
+grey literature~\citep[p.~1807]{chang2026}.
+
+Finally, illness narratives are personal and sensitive. Combining them into
+community NKGs~\citep[p.~6]{lippolis2026} would require consent and access
+control, and care about whose voices end up represented.
+\citet[p.~511]{vanerp2021} warn that polyvocal projects can still end up
+speaking with a single Western voice.
+
+\subsection{Limitations of this report}
+
+The classification is based on the published descriptions of the models; I
+did not load and test every ontology. The maturity levels are my own
+assignments based on the definitions of \citet{chang2026}. Where it goes beyond the sources, \cref{tab:extended} is my assessment and was not tested in an implementation. The design for the NKG layer (\cref{sec:llm-design}) has not been implemented yet, so this report does not show that it scales or is usable in practice. The
+\code{nkg:} vocabulary is my sketch and may differ from what Lippolis and Do
+Valle Miranda eventually propose. The \sct{} identifiers and labels were
+checked against public SNOMED documentation and code browsers, but they
+should be checked again against the release in use.

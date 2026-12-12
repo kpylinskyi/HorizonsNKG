@@ -1,0 +1,145 @@
+% =====================================================================
+\section{A three-axis classification of narrative representations}\label{sec:taxonomy}
+% =====================================================================
+
+The models differ in what they can express about a narrative, in the RDF
+mechanism they use to express it, and in how widely they are used. I
+therefore classify them along three separate axes.
+
+\subsection{Axis 1: narrative level}\label{sec:axis-level}
+
+\Cref{tab:levels} orders the representations by how much of a narrative
+they can hold, from single facts (L0) to knowledge that is attributed to
+perspectives, organised as narratives and framed by metaphors (L5). Each
+level builds on the ones below it. An NKG still needs events, and events
+still need entities.
+
+\begin{table}[ht]
+\centering\small
+\caption{Levels of narrative representation in knowledge graphs.}
+\label{tab:levels}
+\begin{tabularx}{\textwidth}{@{}l L{3.4cm} Y L{2.6cm}@{}}
+\toprule
+\textbf{Level} & \textbf{Category} & \textbf{What is represented / example models} & \textbf{Main sources}\\
+\midrule
+L0 & Factual, encyclopaedic and terminological KGs & entities, classes and facts; Wikidata, DBpedia, YAGO; clinical terminologies such as \sct{} & \citep{dekok2024,chang2026}\\
+L1 & Event-centric KGs and ontologies & events with agents, places and times (the 4W); SEM, DOLCE/DUL, CIDOC-CRM, LODE; EventKG & \citep{blin2024,dekok2024}\\
+L2 & Narrative graphs & events plus temporal, causal and finer relations (enable, prevent, intend); FARO; the enriched ASRAEL KG & \citep{dekok2024,rebboud2022}\\
+L3 & Narrative-centric ontologies & fabula, plot, storyline, scripts, roles; Narrative Ontology, ProppOntology, Drammar & \citep{blin2024,meghini2021}\\
+L4 & Perspectival and polyvocal KGs & who asserts what, from which source or standpoint; SEM views, EDM proxies, GRaSP, Shoilee pattern, CP pattern & \citep{vanerp2021,shoilee2023,gangemi2022}\\
+L5 & Narrative Knowledge Graphs & perspective + narrative organisation + metaphorical framing, revisable over time & \citep{lippolis2026}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A few models do not fit neatly into one level. SEM is event-centric (L1),
+but its \code{sem:View} class can express perspectives, which belongs to
+L4~\citep[p.~145]{blin2024}. CIDOC-CRM can record who assigned an attribute
+with \code{E13 Attribute Assignment}. The context model of \sct{} (L0) covers
+a small, fixed part of what situatedness means (\cref{sec:snomed-perspective}).
+
+\subsection{Axis 2: syntactic mechanism}\label{sec:axis-syntax}
+
+The second axis records which construct from \cref{tab:constructs} a model
+uses for its most complex content (\cref{tab:syntax}). The construct limits
+the formalisms the model can express and affects how its queries look.
+
+\begin{table}[ht]
+\centering\small
+\caption{Main syntactic mechanism of each model and the KR formalisms it thereby reaches (cf.\ \cref{tab:constructs}).}
+\label{tab:syntax}
+\begin{tabularx}{\textwidth}{@{}L{2.9cm} Y L{3.6cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Mechanism for its most complex content} & \textbf{Formalisms reached}\\
+\midrule
+\sct{} & OWL~2~EL axioms over concepts; attribute groups; post-coordinated expressions; context via \emph{Situation with explicit context} & basic, n-ary, (fixed) temporal and epistemic context\\
+SEM & simple triples; RDF reification of statements carrying \code{sem:View}/\code{sem:accordingTo} constraints & basic, n-ary, higher-order (via reification)\\
+DOLCE / DUL & n-ary relations reified as \emph{Situations} that satisfy \emph{Descriptions} (Descriptions \& Situations) & n-ary, higher-order, epistemic (by pattern)\\
+CIDOC-CRM & event nodes as n-ary hubs; \code{E13 Attribute Assignment} for who-said-what & n-ary, temporal, higher-order (via E13)\\
+FARO & binary object properties between events, with OWL characteristics (e.g.\ transitivity, disjointness) & basic, temporal, causal\\
+Narrative Ontology & CIDOC-CRM events organised into narratives with sequence and causal links & n-ary, temporal, causal\\
+EDM / GRaSP & EDM: one \emph{proxy} per data provider; GRaSP: named graphs with source and perspective attribution & higher-order (resource- or graph-level)\\
+Shoilee et al. & one named graph per view; PROV-O on the graph IRI & higher-order, epistemic (graph-level)\\
+CP pattern & multigrade relation reified as a situation and a frame (``SuperDuper'' pattern, punning) & n-ary, higher-order, epistemic\\
+NKG & perspective-annotated named graphs; RDF~1.2 triple terms and reifiers; PROV-O; frames & higher-order, epistemic, temporal, causal (statement-level)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Axis 3: implementation maturity}\label{sec:axis-maturity}
+
+For the third axis I apply the focus categories of
+\citet[Table~1]{chang2026} (\cref{tab:focus}), which were defined for one
+terminology, to all the models. A model is Theoretical if it exists only as
+a proposal. It is in Predevelopment if it has been implemented as a pattern
+or prototype and tried on examples. It is at the Implementation stage if
+projects or deployed systems use it to encode data. It is at the
+Evaluation/Commodity stage if it is a standard whose data other work uses
+routinely, or if its effects have been evaluated.
+
+The assignments rest on what the sources report. The NKG is described as a
+proposal without an implementation~\citep{lippolis2026}. The CP pattern
+exists in OWL and is demonstrated on two sentences~\citep[pp.~217--224]{gangemi2022}.
+The pattern of Shoilee et al.\ was tested on eleven provenance
+reports~\citep[pp.~137--140]{shoilee2023}. CIDOC-CRM has been an ISO standard
+since 2006~\citep[p.~129]{shoilee2023}, and \sct{} is mostly used to retrieve
+and analyse data that are already coded~\citep[p.~1805]{chang2026}.
+
+\subsection{Relation to the classification of Blin et al.}
+
+\citet[pp.~139--142]{blin2024} divide ontologies into (1a) top-level
+event-centric ontologies (16, e.g.\ EO, DUL, DOLCE, CIDOC-CRM, SEM, LODE,
+EDM, FARO, ProppOntology); (1b) event-centric ontologies extended from 1a
+(e.g.\ SOSA and F from DUL, FRBR); (2a) narrative-centric ontologies (7,
+e.g.\ the RST storytelling ontology, Mediation, ODY-ONT, CRBOnto,
+Transmedia); (2b) narrative-centric ontologies extended from others (e.g.\
+Drammar, FRBRoo, ArCo, and the Narrative Ontology, extended from CIDOC-CRM
+and EC); and (3) media-centric ontologies, which they exclude. Their
+comparison covers only groups 1a and 2a. Levels L1--L3 in this report split
+the event-centric and narrative-centric groups more finely, and levels L0,
+L4 and L5 add terminologies and perspective models, which their review does
+not treat as separate groups.
+
+\subsection{Narrative level and maturity together}
+
+\Cref{fig:map} plots the models by narrative level and maturity. Models at
+higher levels tend to be less mature. The widely used standards (\sct{},
+CIDOC-CRM, DOLCE/DUL, SEM) are at L0 and L1. Narrative graphs and
+narrative-centric ontologies have been implemented in research projects. The
+perspective models are prototypes, and the NKG, the only model at L5, has not
+been implemented yet. \Cref{sec:snomed} looks at how \sct{} moved from
+proposal to wide use, which is relevant for the NKG.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  x=2.95cm, y=1.3cm,
+  m/.style={draw=jublue, fill=white, rounded corners=2pt, font=\scriptsize,
+            inner sep=2pt, align=center, text width=2.7cm, minimum height=0.5cm},
+  hm/.style={m, fill=jublue!12, draw=jublue, line width=0.8pt},
+  ax/.style={font=\footnotesize\bfseries}]
+  % grid
+  \foreach \i in {0,...,5} { \draw[black!10] (0.5,\i+0.5) -- (4.5,\i+0.5); }
+  \foreach \j in {0,...,4} { \draw[black!10] (\j+0.5,-0.5) -- (\j+0.5,5.5); }
+  \draw[black!10] (0.5,-0.5) -- (4.5,-0.5);
+  % axis labels
+  \foreach \lab [count=\i from 0] in {L0 facts,L1 events,L2 narrative graphs,L3 narrative-centric,L4 perspectival,L5 NKG}
+    \node[anchor=east, font=\scriptsize, align=right] at (0.45,\i) {\lab};
+  \foreach \lab [count=\j from 1] in {Theoretical,Predevelopment,Implementation,Evaluation/\\Commodity}
+    \node[anchor=north, font=\scriptsize, align=center] at (\j,-0.6) {\lab};
+  \node[ax, rotate=90] at (-0.75,2.5) {Narrative level (axis 1)};
+  \node[ax] at (2.5,-1.45) {Implementation maturity (axis 3)};
+  % models
+  \node[hm] at (4,0.12) {\textbf{\sct{}}\\Wikidata, DBpedia};
+  \node[m]  at (4,1.12) {CIDOC-CRM, DOLCE/DUL,\\SEM, EventKG};
+  \node[m]  at (4,4)    {EDM proxies};
+  \node[m]  at (3,2)    {FARO;\\enriched ASRAEL KG};
+  \node[m]  at (3,3)    {Narrative Ontology};
+  \node[m]  at (3,4)    {GRaSP (NewsReader)};
+  \node[m]  at (2,4)    {Shoilee et al. pattern;\\CP pattern};
+  \node[m]  at (1,4)    {Polyvocal SW agenda (van Erp \& de Boer)};
+  \node[hm] at (1,5)    {\textbf{NKG}\\(Lippolis \& Do Valle Miranda)};
+\end{tikzpicture}
+\caption{Models placed by narrative level (\cref{tab:levels}) and implementation maturity (adapted from \citet{chang2026}). Models that represent perspective and narrative (top) are less mature than the widely used standards (right), which represent facts and events.}
+\label{fig:map}
+\end{figure}
