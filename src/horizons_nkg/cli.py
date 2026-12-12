@@ -11,11 +11,7 @@ from horizons_nkg import __version__
 from horizons_nkg.config import ConfigError, Settings, load_settings
 from horizons_nkg.llm import LLMClient, LLMError
 
-app = typer.Typer(
-    help="Horizons: a narrative knowledge graph between you and a local LLM.",
-    no_args_is_help=True,
-    add_completion=False,
-)
+app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 ConfigOption = Annotated[
     Path | None,

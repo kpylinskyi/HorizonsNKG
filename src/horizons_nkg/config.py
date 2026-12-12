@@ -1,17 +1,9 @@
-"""Settings, read from a TOML file with a few environment overrides.
+"""Settings from a TOML file, with environment overrides.
 
-Where the file comes from, first match wins:
-
-1. the path given on the command line (``--config``),
-2. the path in the ``HORIZONS_CONFIG`` environment variable,
-3. ``config.toml`` in the current directory.
-
-With no file, the defaults below are used (Ollama on its standard port).
-A relative ``[store] path`` is taken relative to the config file, so the
-graph is the same whichever folder you run ``horizons`` from; with no file,
-it is relative to the current folder.
-``HORIZONS_BASE_URL``, ``HORIZONS_MODEL`` and ``HORIZONS_API_KEY`` override
-the matching ``[llm]`` values, which is handy for trying another model once.
+The file is ``--config``, else ``$HORIZONS_CONFIG``, else ``./config.toml``;
+without one, the defaults below apply. ``HORIZONS_BASE_URL``, ``HORIZONS_MODEL``
+and ``HORIZONS_API_KEY`` override ``[llm]`` values. A relative store path is
+resolved against the config file.
 """
 
 from __future__ import annotations
@@ -59,7 +51,7 @@ class Settings(BaseModel):
     llm: LLMSettings = Field(default_factory=LLMSettings)
     store: StoreSettings = Field(default_factory=StoreSettings)
     source: Path | None = Field(default=None, exclude=True)
-    """The file the settings were read from, or None for the defaults."""
+    """File the settings came from; None for defaults."""
 
 
 def find_config_file(

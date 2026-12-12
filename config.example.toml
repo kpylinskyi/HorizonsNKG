@@ -1,5 +1,4 @@
-# Copy this file to config.toml and change what you need.
-# config.toml is ignored by git, so local paths and keys stay on your machine.
+# Copy to config.toml (ignored by git) and edit.
 
 [llm]
 # OpenAI-compatible endpoint of the local model server.
@@ -7,21 +6,18 @@
 #   llama.cpp server:  http://localhost:8080/v1
 base_url = "http://localhost:11434/v1"
 
-# Model name as the server knows it (for Ollama, the name you pulled).
+# Model name as the server lists it.
 model = "qwen3:8b"
 
 # Local servers ignore the key, but the client needs some value.
 api_key = "local"
 
-# Seconds to wait for one reply. Local models can be slow on a laptop.
+# Seconds to wait for one reply.
 timeout = 120
 
-# How many times to resend a request that failed or timed out. A local server
-# that failed once usually fails again, and each retry adds up to `timeout`
-# seconds of waiting, so the default is 0.
+# Resends of a failed request; each can add `timeout` seconds of waiting.
 max_retries = 0
 
 [store]
-# Where the NKG will be stored (used from milestone M1). A relative path is
-# taken relative to this file, not to the folder you run horizons from.
+# Graph location; relative paths are relative to this file.
 path = "data/graph"

@@ -1,8 +1,4 @@
-"""Client for a local model server with an OpenAI-compatible API.
-
-Ollama and llama.cpp's ``llama-server`` both offer this API, so switching
-between them only means changing ``base_url`` in the config.
-"""
+"""Client for a local OpenAI-compatible model server (Ollama or llama-server)."""
 
 from __future__ import annotations
 
@@ -16,7 +12,7 @@ from openai.types.chat import ChatCompletionMessageParam
 
 from horizons_nkg.config import LLMSettings
 
-# Reasoning models such as Qwen3 may put their reasoning in <think> tags.
+# Reasoning models such as Qwen3 wrap their reasoning in <think> tags.
 _THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
 PING_PROMPT = "Reply with the single word: ready"
