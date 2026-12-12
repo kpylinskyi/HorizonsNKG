@@ -23,6 +23,18 @@
 		nkg:evidentialBasis "Night shifts can disturb sleep." ;
 		nkg:fromPerspective <urn:horizons:perspective:assistant> .
 }
+<urn:horizons:graph:conversation> {
+	<urn:horizons:utterance:1> a nkg:Utterance ;
+		prov:generatedAtTime "2026-11-20T10:00:00Z"^^xsd:dateTime ;
+		prov:value "The night shifts wore me out." ;
+		nkg:fromPerspective <urn:horizons:perspective:user> ;
+		nkg:order 1 .
+	<urn:horizons:utterance:2> a nkg:Utterance ;
+		prov:generatedAtTime "2026-11-20T10:00:00Z"^^xsd:dateTime ;
+		prov:value "That sounds exhausting. When did the night shifts start?" ;
+		nkg:fromPerspective <urn:horizons:perspective:assistant> ;
+		nkg:order 2 .
+}
 <urn:horizons:graph:domain> {
 	<urn:horizons:term:running-on-empty> rdfs:label "running on empty" ;
 		skos:relatedMatch <http://example.org/concept/fatigue> .

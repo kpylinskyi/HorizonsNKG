@@ -139,3 +139,29 @@ def test_graph_load_invalid_file(config_file, isolated):
     result = runner.invoke(cli.app, ["graph", "load", str(bad)])
     assert result.exit_code == 1
     assert "Not valid TriG" in result.output
+
+
+def test_chat_stores_and_reloads_the_conversation(config_file, use_fake_server):
+    use_fake_server.reply = "Tell me more."
+    args = ["chat", "--speaker", "kyrylo", "--name", "Kyrylo"]
+    result = runner.invoke(cli.app, args, input="I slept badly.\n/quit\n")
+    assert result.exit_code == 0, result.output
+    assert "Horizons> Tell me more." in result.output
+
+    result = runner.invoke(cli.app, args, input="")
+    assert result.exit_code == 0, result.output
+    assert "Continuing the conversation (2 earlier messages)" in result.output
+    assert "Kyrylo: I slept badly." in result.output
+
+
+def test_chat_reports_model_errors_and_goes_on(config_file, use_fake_server):
+    use_fake_server.down = True
+    result = runner.invoke(cli.app, ["chat"], input="Hello\n")
+    assert result.exit_code == 0
+    assert "Cannot reach a model server" in result.output
+
+
+def test_chat_rejects_invalid_speaker(config_file):
+    result = runner.invoke(cli.app, ["chat", "--speaker", "Not Valid"], input="")
+    assert result.exit_code == 1
+    assert "Invalid --speaker" in result.output

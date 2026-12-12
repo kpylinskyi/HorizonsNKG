@@ -137,6 +137,15 @@ def test_new_version_number_follows_the_highest_one():
     assert store.ask(f"ASK {{ GRAPH ?g {{ <{v3.value}> prov:wasRevisionOf <{v2.value}> }} }}")
 
 
+def test_utterances_are_numbered_in_order():
+    store = NKGStore.in_memory()
+    user = store.add_perspective("user", "Ola")
+    store.add_utterance("one", perspective=user)
+    store.add_utterance("two", perspective=user)
+    assert [(u["order"], u["text"]) for u in store.conversation()] == [(1, "one"), (2, "two")]
+    assert [u["text"] for u in store.conversation(limit=1)] == ["two"]
+
+
 def test_first_narrative_has_no_revision():
     store = NKGStore.in_memory()
     user = store.add_perspective("user", "Ola")

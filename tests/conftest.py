@@ -85,6 +85,11 @@ def build_example(store: NKGStore) -> NKGStore:
     doctor = store.add_perspective("doctor", "Ola's doctor", tradition="clinical practice")
     assistant = store.add_perspective("assistant", "Horizons assistant")
 
+    store.add_utterance("The night shifts wore me out.", perspective=user, at=T0)
+    store.add_utterance(
+        "That sounds exhausting. When did the night shifts start?", perspective=assistant, at=T0
+    )
+
     new_job = store.add_event("new-job", "Started a new job", when=date(2026, 9, 1))
     shifts = store.add_event("night-shifts", "Night shifts", when=date(2026, 10, 1))
     sleep = store.add_event("poor-sleep", "Poor sleep")
