@@ -24,7 +24,8 @@ ENV_OVERRIDES: dict[str, tuple[str, str]] = {
     "HORIZONS_API_KEY": ("llm", "api_key"),
     "HORIZONS_GRAPH": ("store", "graph"),
 }
-GRAPH_NAME = r"^[a-z0-9][a-z0-9-]*$"
+ID_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
+"""Graph names and speaker ids: lowercase letters, digits and hyphens."""
 ASSISTANT = "assistant"
 """Speaker id reserved for the model."""
 
@@ -48,12 +49,12 @@ class StoreSettings(BaseModel):
 
     path: Path = Path("data/graph")
     """Folder that holds all graphs, one subfolder each."""
-    graph: str = Field(default="default", pattern=GRAPH_NAME)
+    graph: str = Field(default="default", pattern=ID_PATTERN)
 
     def graph_path(self, name: str | None = None) -> Path:
         """Folder of graph ``name``, or of the configured graph."""
         name = name or self.graph
-        if not re.fullmatch(GRAPH_NAME, name):
+        if not re.fullmatch(ID_PATTERN, name):
             raise ConfigError(
                 f"Invalid graph name {name!r}: use lowercase letters, digits and hyphens."
             )
@@ -63,7 +64,7 @@ class StoreSettings(BaseModel):
 class ChatSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    speaker: str = Field(default="user", pattern=GRAPH_NAME)
+    speaker: str = Field(default="user", pattern=ID_PATTERN)
     """Short id of the person typing, e.g. "kyrylo"."""
     speaker_name: str | None = None
     """Display name; if unset, an existing name is kept, else the id is used."""
