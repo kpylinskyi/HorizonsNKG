@@ -12,8 +12,7 @@ understand anything itself; it records the space where the person's
 perspective and the model's meet, without merging them and without keeping
 them apart.
 
-> **Status:** early development. The design and the literature review are
-> done; the code is being written. See the roadmap below.
+> **Status:** early development (see the roadmap).
 
 ## How it works
 
@@ -25,34 +24,23 @@ them apart.
 6. The LLM checks its answer against the person's framing.
 7. The answer is shown and stored in the graph.
 
-The model runs locally through an OpenAI-compatible API, so either
-[Ollama](https://ollama.com) or the llama.cpp server can be used.
+The model runs locally via [Ollama](https://ollama.com) or llama.cpp's `llama-server`.
 
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/) and a local model server.
 
 ```bash
-# 1. Start Ollama (open the app, or run `ollama serve`) and download the model
-ollama pull qwen3:8b
-
-# 2. Install Horizons and its dependencies (uv also fetches Python 3.12 if needed)
-uv sync
-
-# 3. Optional: copy the example settings and edit them
-cp config.example.toml config.toml
-
-# 4. Check that the model answers
-uv run horizons ping
+ollama pull qwen3:8b                  # with Ollama running
+uv sync                               # install dependencies
+cp config.example.toml config.toml    # optional: edit settings
+uv run horizons ping                  # check that the model answers
 ```
 
-`horizons ping` lists the models on the server, asks the model for a one-word
-reply and reports how long it took. `horizons config` shows which settings are
-in use. To use the llama.cpp server instead of Ollama, start `llama-server`
-with your model and set `base_url = "http://localhost:8080/v1"` in
-`config.toml`.
+`horizons config` shows the settings in use. For llama.cpp, start `llama-server`
+and set `base_url = "http://localhost:8080/v1"`.
 
-To run the checks that CI runs:
+Checks run by CI:
 
 ```bash
 uv run ruff format --check && uv run ruff check && uv run pytest
@@ -60,39 +48,39 @@ uv run ruff format --check && uv run ruff check && uv run pytest
 
 ## Repository layout
 
-The project uses the standard Python `src` layout. Everything the installed
-program needs lives in `src/horizons_nkg/`; files used only during development
-(tests, evaluation, documentation) stay at the top level.
+Standard `src` layout: the installed package is `src/horizons_nkg/`; development
+files stay at the top level. Most of it is planned (see the roadmap).
 
 ```text
 horizons-nkg/
-├── README.md                  # what it is, a demo GIF, quick start, citation
+├── README.md
 ├── LICENSE                    # MIT
 ├── CITATION.cff               # how to cite the project
-├── pyproject.toml             # package metadata (PyPI name horizons-nkg); uv, ruff and pytest settings
+├── pyproject.toml             # metadata; uv, ruff, pytest settings
 ├── uv.lock                    # pinned dependency versions
-├── config.example.toml        # server URL, model, store path (copy to config.toml, which stays local)
+├── config.example.toml        # settings template
 ├── .github/
-│   └── workflows/ci.yml       # ruff and pytest on every push
+│   └── workflows/ci.yml       # lint and tests
 ├── docs/
 │   └── report/                # LaTeX sources and PDF of the report
 ├── src/
-│   └── horizons_nkg/          # installed package: `import horizons_nkg`
+│   └── horizons_nkg/          # the package
 │       ├── __init__.py
 │       ├── __main__.py        # `python -m horizons_nkg`
-│       ├── llm.py             # OpenAI-compatible client (Ollama / llama.cpp)
+│       ├── config.py          # settings
+│       ├── llm.py             # model client
 │       ├── schemas.py         # Pydantic models for extraction and checks
 │       ├── extract.py         # turn -> TurnExtraction
 │       ├── graph.py           # write RDF 1.2 to pyoxigraph, versions, checks
 │       ├── context.py         # SPARQL templates -> context block
 │       ├── loop.py            # one turn of the Human-LLM-NKG loop
-│       ├── cli.py             # `horizons chat`, `horizons eval`, `horizons export`
+│       ├── cli.py             # `horizons` commands
 │       ├── domain/            # Wikidata stand-in, SNOMED CT adapter (local only)
 │       ├── ontology/
-│       │   └── nkg.ttl        # the nkg: vocabulary v0.1, documented
+│       │   └── nkg.ttl        # the nkg: vocabulary
 │       ├── queries/           # SPARQL query templates (.rq)
-│       └── prompts/           # prompt templates as plain text files
-├── tests/                     # pytest; mirrors the modules in src/horizons_nkg/
+│       └── prompts/           # prompt templates
+├── tests/
 │   └── fixtures/              # small TriG graphs and recorded LLM replies
 └── eval/
     ├── personas/              # scripted conversations
@@ -100,17 +88,12 @@ horizons-nkg/
     └── run_eval.py
 ```
 
-Most of this is planned and will appear milestone by milestone (see the roadmap below).
-
-The package is installed as `horizons-nkg`, imported as `horizons_nkg` and run as `horizons`.
+Installed as `horizons-nkg`, imported as `horizons_nkg`, run as `horizons`.
 
 ## Report
 
-The report compares Semantic Web models for narratives (SEM, DOLCE/DUL,
-CIDOC-CRM, FARO, the Narrative Ontology, polyvocal and perspective models)
-and proposes the design that Horizons implements:
-[`docs/report/ExploringNKG_Kyrylo_Pylinskyi_Report.pdf`](docs/report/ExploringNKG_Kyrylo_Pylinskyi_Report.pdf).
-
+[The report](docs/report/ExploringNKG_Kyrylo_Pylinskyi_Report.pdf) compares
+Semantic Web models for narratives and proposes the design Horizons implements.
 Build it with `latexmk -pdf main.tex` in `docs/report/latex/`.
 
 ## Roadmap
