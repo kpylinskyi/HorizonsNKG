@@ -41,6 +41,28 @@ def test_model_sees_system_prompt_and_history(fake_server):
     ]
 
 
+def test_messages_are_named_when_several_people_speak(fake_server):
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    Chat(store, client, speaker="kyrylo", speaker_name="Kyrylo").turn("I sleep badly.")
+    Chat(store, client, speaker="ola", speaker_name="Ola").turn("So do I.")
+    messages = sent_messages(fake_server)
+    assert "Several people take part" in messages[0]["content"]
+    assert [m["content"] for m in messages[1:]] == [
+        "Kyrylo: I sleep badly.",
+        "ready",
+        "Ola: So do I.",
+    ]
+
+
+def test_single_speaker_messages_are_not_named(fake_server):
+    chat = make_chat(fake_server)
+    chat.turn("Hello.")
+    messages = sent_messages(fake_server)
+    assert "Several people" not in messages[0]["content"]
+    assert messages[1]["content"] == "Hello."
+
+
 def test_history_limit(fake_server):
     chat = make_chat(fake_server, history=2)
     chat.turn("One.")
