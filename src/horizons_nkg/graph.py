@@ -125,8 +125,8 @@ class NKGStore:
         """Open the store at ``path``; with ``create=False``, refuse one that does not exist."""
         if not create and not (path.is_dir() and any(path.iterdir())):
             raise GraphError(
-                f"No graph at {path}. Check [store] path in config.toml, "
-                "or create one with `horizons graph load FILE`."
+                f"No graph at {path}. Check the graph name and [store] path, "
+                "or create it with `horizons graph load FILE`."
             )
         path.mkdir(parents=True, exist_ok=True)
         try:

@@ -95,6 +95,24 @@ def test_graph_load_stats_check_export(config_file, isolated):
     assert "rdf:reifies" in out.read_text()
 
 
+def test_graphs_are_separate_and_listed(config_file, isolated):
+    assert runner.invoke(cli.app, ["graph", "load", str(FIXTURE), "-g", "ola"]).exit_code == 0
+    assert (isolated / "graph" / "ola").is_dir()
+
+    result = runner.invoke(cli.app, ["graph", "stats", "--graph", "marek"])
+    assert result.exit_code == 1
+    assert "No graph at" in result.output
+
+    result = runner.invoke(cli.app, ["graph", "list"])
+    assert result.output.split() == ["ola"]
+
+
+def test_invalid_graph_name_option(config_file):
+    result = runner.invoke(cli.app, ["graph", "stats", "--graph", "../x"])
+    assert result.exit_code == 1
+    assert "Invalid graph name" in result.output
+
+
 @pytest.mark.parametrize("command", ["stats", "check", "export"])
 def test_read_only_commands_refuse_a_missing_store(config_file, isolated, command):
     result = runner.invoke(cli.app, ["graph", command])

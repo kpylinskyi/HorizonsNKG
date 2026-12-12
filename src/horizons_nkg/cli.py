@@ -20,6 +20,10 @@ ConfigOption = Annotated[
     Path | None,
     typer.Option("--config", "-c", help="Config file (default: ./config.toml)."),
 ]
+GraphOption = Annotated[
+    str | None,
+    typer.Option("--graph", "-g", help="Graph name (default: [store] graph in config)."),
+]
 
 
 def _version(value: bool) -> None:
@@ -60,6 +64,7 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Timeout:   {settings.llm.timeout:g} s")
     typer.echo(f"Retries:   {settings.llm.max_retries}")
     typer.echo(f"Store:     {settings.store.path}")
+    typer.echo(f"Graph:     {settings.store.graph}")
 
 
 @app.command()
@@ -89,28 +94,40 @@ def ping(config_file: ConfigOption = None) -> None:
     typer.echo("OK: the model server works.")
 
 
-def _store(settings: Settings, *, create: bool = False) -> NKGStore:
+def _store(settings: Settings, graph: str | None, *, create: bool = False) -> NKGStore:
     try:
-        return NKGStore.open(settings.store.path, create=create)
-    except GraphError as e:
+        return NKGStore.open(settings.store.graph_path(graph), create=create)
+    except (ConfigError, GraphError) as e:
         raise _fail(str(e)) from e
 
 
+@graph_app.command("list")
+def graph_list(config_file: ConfigOption = None) -> None:
+    """List the graphs in the store folder; * marks the default one."""
+    settings = _settings(config_file)
+    root = settings.store.path
+    names = sorted(p.name for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    if not names:
+        typer.echo(f"No graphs in {root} yet.")
+    for name in names:
+        typer.echo(f"{'*' if name == settings.store.graph else ' '} {name}")
+
+
 @graph_app.command("stats")
-def graph_stats(config_file: ConfigOption = None) -> None:
+def graph_stats(graph: GraphOption = None, config_file: ConfigOption = None) -> None:
     """Count the triples in each named graph."""
     settings = _settings(config_file)
-    counts = _store(settings).stats()
-    typer.echo(f"Store: {settings.store.path}")
+    counts = _store(settings, graph).stats()
+    typer.echo(f"Graph: {settings.store.graph_path(graph)}")
     for graph, n in counts.items():
         typer.echo(f"{n:>7}  {graph}")
     typer.echo(f"{sum(counts.values()):>7}  total")
 
 
 @graph_app.command("check")
-def graph_check(config_file: ConfigOption = None) -> None:
+def graph_check(graph: GraphOption = None, config_file: ConfigOption = None) -> None:
     """Check the graph against the data model."""
-    problems = _store(_settings(config_file)).check()
+    problems = _store(_settings(config_file), graph).check()
     for problem in problems:
         typer.echo(problem)
     if problems:
@@ -121,10 +138,11 @@ def graph_check(config_file: ConfigOption = None) -> None:
 @graph_app.command("load")
 def graph_load(
     file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="A TriG file.")],
+    graph: GraphOption = None,
     config_file: ConfigOption = None,
 ) -> None:
-    """Add the contents of a TriG file to the graph."""
-    store = _store(_settings(config_file), create=True)
+    """Add the contents of a TriG file to the graph, creating it if needed."""
+    store = _store(_settings(config_file), graph, create=True)
     before = len(store)
     try:
         store.load_trig(file.read_bytes())
@@ -139,10 +157,11 @@ def graph_export(
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="File to write (default: print).")
     ] = None,
+    graph: GraphOption = None,
     config_file: ConfigOption = None,
 ) -> None:
     """Write the graph as TriG, without the vocabulary."""
-    data = _store(_settings(config_file)).export_trig()
+    data = _store(_settings(config_file), graph).export_trig()
     if output is None:
         typer.echo(data.decode(), nl=False)
     else:

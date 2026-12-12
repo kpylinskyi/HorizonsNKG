@@ -19,5 +19,8 @@ timeout = 120
 max_retries = 0
 
 [store]
-# Graph location; relative paths are relative to this file.
+# Folder holding all graphs; relative paths are relative to this file.
 path = "data/graph"
+
+# Graph used without --graph: one per patient, chat or test persona.
+graph = "default"

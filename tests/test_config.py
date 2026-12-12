@@ -42,6 +42,22 @@ def test_store_path_without_file_is_relative_to_current_folder():
     assert load_settings(environ={}).store.path == Path("data/graph")
 
 
+def test_graph_name_from_file_environment_and_argument(isolated):
+    (isolated / "config.toml").write_text('[store]\ngraph = "patient-01"\n')
+    store = load_settings(environ={}).store
+    assert store.graph_path() == isolated.resolve() / "data" / "graph" / "patient-01"
+    assert store.graph_path("ola").name == "ola"
+    assert load_settings(environ={"HORIZONS_GRAPH": "chat"}).store.graph == "chat"
+
+
+@pytest.mark.parametrize("name", ["Patient 01", "../escape", "-x"])
+def test_invalid_graph_names_are_errors(isolated, name):
+    with pytest.raises(ConfigError, match="graph"):
+        load_settings(environ={"HORIZONS_GRAPH": name})
+    with pytest.raises(ConfigError, match="Invalid graph name"):
+        load_settings(environ={}).store.graph_path(name)
+
+
 def test_reads_config_toml_in_current_folder(isolated):
     (isolated / "config.toml").write_text('[llm]\nmodel = "gpt-oss:20b"\n')
     settings = load_settings(environ={})

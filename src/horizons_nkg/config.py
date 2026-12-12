@@ -2,13 +2,14 @@
 
 The file is ``--config``, else ``$HORIZONS_CONFIG``, else ``./config.toml``;
 without one, the defaults below apply. ``HORIZONS_BASE_URL``, ``HORIZONS_MODEL``
-and ``HORIZONS_API_KEY`` override ``[llm]`` values. A relative store path is
-resolved against the config file.
+and ``HORIZONS_API_KEY`` override ``[llm]`` values; ``HORIZONS_GRAPH`` picks the
+graph. A relative store path is resolved against the config file.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path
@@ -22,7 +23,9 @@ ENV_OVERRIDES: dict[str, tuple[str, str]] = {
     "HORIZONS_BASE_URL": ("llm", "base_url"),
     "HORIZONS_MODEL": ("llm", "model"),
     "HORIZONS_API_KEY": ("llm", "api_key"),
+    "HORIZONS_GRAPH": ("store", "graph"),
 }
+GRAPH_NAME = r"^[a-z0-9][a-z0-9-]*$"
 
 
 class ConfigError(Exception):
@@ -43,6 +46,17 @@ class StoreSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     path: Path = Path("data/graph")
+    """Folder that holds all graphs, one subfolder each."""
+    graph: str = Field(default="default", pattern=GRAPH_NAME)
+
+    def graph_path(self, name: str | None = None) -> Path:
+        """Folder of graph ``name``, or of the configured graph."""
+        name = name or self.graph
+        if not re.fullmatch(GRAPH_NAME, name):
+            raise ConfigError(
+                f"Invalid graph name {name!r}: use lowercase letters, digits and hyphens."
+            )
+        return self.path / name
 
 
 class Settings(BaseModel):
