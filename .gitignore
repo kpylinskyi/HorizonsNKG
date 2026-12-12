@@ -22,6 +22,7 @@ data/
 docs/papers/
 
 # LaTeX build files
+docs/report/latex/build/
 *.aux
 *.bbl
 *.blg

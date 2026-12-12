@@ -92,7 +92,7 @@ Installed as `horizons-nkg`, imported as `horizons_nkg`, run as `horizons`.
 
 ## Report
 
-[The report](docs/report/ExploringNKG_Kyrylo_Pylinskyi_Report.pdf) compares
+[The report](docs/report/pylinskyi-2026-narratives-in-knowledge-graphs.pdf) compares
 Semantic Web models for narratives and proposes the design Horizons implements.
 Build it with `latexmk -pdf main.tex` in `docs/report/latex/`.
 
