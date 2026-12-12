@@ -59,6 +59,7 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Server:    {settings.llm.base_url}")
     typer.echo(f"Model:     {settings.llm.model}")
     typer.echo(f"Timeout:   {settings.llm.timeout:g} s")
+    typer.echo(f"Retries:   {settings.llm.max_retries}")
     typer.echo(f"Store:     {settings.store.path}")
 
 

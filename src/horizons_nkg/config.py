@@ -41,6 +41,7 @@ class LLMSettings(BaseModel):
     model: str = "qwen3:8b"
     api_key: str = "local"
     timeout: float = Field(default=120.0, gt=0)
+    max_retries: int = Field(default=0, ge=0)
 
 
 class StoreSettings(BaseModel):

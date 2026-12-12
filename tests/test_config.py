@@ -52,6 +52,12 @@ def test_misspelled_key_is_an_error(isolated):
         load_settings(environ={})
 
 
+def test_negative_retries_is_an_error(isolated):
+    (isolated / "config.toml").write_text("[llm]\nmax_retries = -1\n")
+    with pytest.raises(ConfigError, match="max_retries"):
+        load_settings(environ={})
+
+
 def test_invalid_toml_is_an_error(isolated):
     (isolated / "config.toml").write_text("[llm\n")
     with pytest.raises(ConfigError, match="not valid TOML"):

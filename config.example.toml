@@ -16,6 +16,11 @@ api_key = "local"
 # Seconds to wait for one reply. Local models can be slow on a laptop.
 timeout = 120
 
+# How many times to resend a request that failed or timed out. A local server
+# that failed once usually fails again, and each retry adds up to `timeout`
+# seconds of waiting, so the default is 0.
+max_retries = 0
+
 [store]
 # Where the NKG will be stored (used from milestone M1).
 path = "data/nkg"

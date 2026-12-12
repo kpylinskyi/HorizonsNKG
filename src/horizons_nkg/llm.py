@@ -47,7 +47,7 @@ class LLMClient:
             base_url=settings.base_url,
             api_key=settings.api_key,
             timeout=settings.timeout,
-            max_retries=1,
+            max_retries=settings.max_retries,
         )
 
     def list_models(self) -> list[str]:

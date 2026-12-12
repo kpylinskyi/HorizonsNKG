@@ -54,3 +54,8 @@ def test_server_down_explains_how_to_start_it(fake_server):
     fake_server.down = True
     with pytest.raises(LLMError, match="Cannot reach a model server"):
         make_client(fake_server).list_models()
+
+
+def test_retries_come_from_settings():
+    assert LLMClient(LLMSettings())._client.max_retries == 0
+    assert LLMClient(LLMSettings(max_retries=2))._client.max_retries == 2
