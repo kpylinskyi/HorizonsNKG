@@ -18,6 +18,14 @@ timeout = 120
 # Resends of a failed request; each can add `timeout` seconds of waiting.
 max_retries = 0
 
+[chat]
+# Who is typing: a short id (lowercase, digits, hyphens) and a display name.
+speaker = "user"
+speaker_name = "User"
+
+# How many earlier messages the model sees.
+history = 20
+
 [store]
 # Folder holding all graphs; relative paths are relative to this file.
 path = "data/graph"

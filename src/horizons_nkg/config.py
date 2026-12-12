@@ -58,11 +58,22 @@ class StoreSettings(BaseModel):
         return self.path / name
 
 
+class ChatSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    speaker: str = Field(default="user", pattern=GRAPH_NAME)
+    """Short id of the person typing, e.g. "kyrylo"."""
+    speaker_name: str = "User"
+    history: int = Field(default=20, ge=1)
+    """How many earlier messages the model sees."""
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
     store: StoreSettings = Field(default_factory=StoreSettings)
+    chat: ChatSettings = Field(default_factory=ChatSettings)
     source: Path | None = Field(default=None, exclude=True)
     """File the settings came from; None for defaults."""
 
