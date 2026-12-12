@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pyoxigraph as ox
@@ -99,6 +99,19 @@ def test_same_claim_twice_is_stored_once():
     second = store.add_claim(a, faro.causes, b, perspective=user)
     assert first == second
     assert len(store.run("claims")) == 1
+
+
+def test_repeated_claim_keeps_first_time_and_all_wordings():
+    store = NKGStore.in_memory()
+    user = store.add_perspective("user", "Ola")
+    a, b = store.add_event("a", "A"), store.add_event("b", "B")
+    first, later = datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 11, 2, tzinfo=UTC)
+    store.add_claim(a, faro.causes, b, perspective=user, evidence="It wore me out.", at=first)
+    store.add_claim(a, faro.causes, b, perspective=user, evidence="Shifts did this.", at=later)
+    (row,) = store.run("claims")
+    assert sorted(row["evidence"].split(" | ")) == ["It wore me out.", "Shifts did this."]
+    times = store.query("SELECT ?t WHERE { GRAPH ?g { ?c prov:generatedAtTime ?t } }")
+    assert [t["t"] for t in times] == ["2026-11-01T00:00:00Z"]
 
 
 def test_first_narrative_has_no_revision():

@@ -220,19 +220,23 @@ class NKGStore:
         evidence: str | None = None,
         at: datetime | None = None,
     ) -> ox.NamedNode:
-        """Record that ``perspective`` holds the statement, without asserting it (idempotent)."""
+        """Record that ``perspective`` holds the statement, without asserting it.
+
+        Repeating a claim keeps its first timestamp and adds the new wording as evidence.
+        """
         statement = ox.Triple(subject, predicate, obj)
         digest = hashlib.sha1(f"{statement}|{perspective}".encode()).hexdigest()[:12]
         claim = ox.NamedNode(f"{DATA}claim:{digest}")
-        at = at or datetime.now(UTC)
-        self._add(
-            GRAPHS["claims"],
-            [
-                (claim, rdf.reifies, statement),
-                (claim, nkg.fromPerspective, perspective),
-                (claim, prov.generatedAtTime, ox.Literal(at.isoformat(), datatype=xsd.dateTime)),
-            ],
-        )
+        if not self._has(claim, rdf.reifies, GRAPHS["claims"]):
+            at = at or datetime.now(UTC)
+            self._add(
+                GRAPHS["claims"],
+                [
+                    (claim, rdf.reifies, statement),
+                    (claim, nkg.fromPerspective, perspective),
+                    (claim, prov.generatedAtTime, ox.Literal(at.isoformat(), datatype=xsd.dateTime)),
+                ],
+            )
         if evidence:
             self._add(GRAPHS["claims"], [(claim, nkg.evidentialBasis, ox.Literal(evidence))])
         return claim
@@ -341,6 +345,9 @@ class NKGStore:
             key=lambda q: (str(q.graph_name), str(q.subject), str(q.predicate), str(q.object))
         )
         return ox.serialize(quads, format=ox.RdfFormat.TRIG, prefixes=PREFIXES)
+
+    def _has(self, subject: ox.NamedNode, predicate: ox.NamedNode, graph: ox.NamedNode) -> bool:
+        return any(self._store.quads_for_pattern(subject, predicate, None, graph))
 
     def _add(self, graph: ox.NamedNode, triples: Iterable[tuple]) -> None:
         self._store.extend(ox.Quad(s, p, o, graph) for s, p, o in triples)
