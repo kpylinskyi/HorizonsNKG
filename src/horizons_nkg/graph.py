@@ -182,22 +182,25 @@ class NKGStore:
         community: ox.NamedNode | None = None,
         tradition: str | None = None,
     ) -> ox.NamedNode:
-        """Add a perspective and its holder (a short id such as "user")."""
+        """Add a perspective and its holder (a short id such as "user").
+
+        Adding it again replaces the label and tradition; communities accumulate.
+        """
         agent, perspective = node("agent", holder), node("perspective", holder)
         g = GRAPHS["perspectives"]
         self._add(
             g,
             [
                 (agent, rdf.type, prov.Agent),
-                (agent, rdfs.label, ox.Literal(label)),
                 (perspective, rdf.type, nkg.Perspective),
                 (perspective, nkg.holder, agent),
             ],
         )
+        self._set(g, agent, rdfs.label, ox.Literal(label))
         if community is not None:
             self._add(g, [(perspective, nkg.community, community)])
         if tradition is not None:
-            self._add(g, [(perspective, nkg.epistemicTradition, ox.Literal(tradition))])
+            self._set(g, perspective, nkg.epistemicTradition, ox.Literal(tradition))
         return perspective
 
     def add_event(self, event_id: str, label: str, *, when: date | None = None) -> ox.NamedNode:
@@ -269,11 +272,7 @@ class NKGStore:
         if evidence:
             self._add(g, [(framing, nkg.evidentialBasis, ox.Literal(evidence))])
         if active:
-            for old in self._store.quads_for_pattern(
-                perspective, nkg.activeFrame, None, GRAPHS["perspectives"]
-            ):
-                self._store.remove(old)
-            self._add(GRAPHS["perspectives"], [(perspective, nkg.activeFrame, framing)])
+            self._set(GRAPHS["perspectives"], perspective, nkg.activeFrame, framing)
         return framing
 
     def add_narrative(
@@ -348,6 +347,12 @@ class NKGStore:
 
     def _has(self, subject: ox.NamedNode, predicate: ox.NamedNode, graph: ox.NamedNode) -> bool:
         return any(self._store.quads_for_pattern(subject, predicate, None, graph))
+
+    def _set(self, graph: ox.NamedNode, subject, predicate, obj) -> None:
+        """Replace every value of ``predicate`` on ``subject`` with ``obj``."""
+        for old in list(self._store.quads_for_pattern(subject, predicate, None, graph)):
+            self._store.remove(old)
+        self._add(graph, [(subject, predicate, obj)])
 
     def _add(self, graph: ox.NamedNode, triples: Iterable[tuple]) -> None:
         self._store.extend(ox.Quad(s, p, o, graph) for s, p, o in triples)

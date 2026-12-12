@@ -114,6 +114,17 @@ def test_repeated_claim_keeps_first_time_and_all_wordings():
     assert [t["t"] for t in times] == ["2026-11-01T00:00:00Z"]
 
 
+def test_adding_a_perspective_again_replaces_label_and_tradition():
+    store = NKGStore.in_memory()
+    doctor = store.add_perspective("doctor", "my doctor", tradition="medicine")
+    a, b = store.add_event("a", "A"), store.add_event("b", "B")
+    store.add_claim(a, faro.causes, b, perspective=doctor)
+    store.add_perspective("doctor", "Dr Nowak", tradition="clinical practice")
+    assert [r["holder"] for r in store.run("claims")] == ["Dr Nowak"]
+    traditions = store.query("SELECT ?t WHERE { GRAPH ?g { ?p nkg:epistemicTradition ?t } }")
+    assert traditions == [{"t": "clinical practice"}]
+
+
 def test_first_narrative_has_no_revision():
     store = NKGStore.in_memory()
     user = store.add_perspective("user", "Ola")
