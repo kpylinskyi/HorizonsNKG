@@ -1,9 +1,8 @@
 """Settings from a TOML file, with environment overrides.
 
 The file is ``--config``, else ``$HORIZONS_CONFIG``, else ``./config.toml``;
-without one, the defaults below apply. ``HORIZONS_BASE_URL``, ``HORIZONS_MODEL``
-and ``HORIZONS_API_KEY`` override ``[llm]`` values; ``HORIZONS_GRAPH`` picks the
-graph. A relative store path is resolved against the config file.
+without one, the defaults below apply. ``ENV_OVERRIDES`` lists the variables
+that override single values. A relative store path is resolved against the file.
 """
 
 from __future__ import annotations
