@@ -67,7 +67,7 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Retries:   {settings.llm.max_retries}")
     typer.echo(f"Store:     {settings.store.path}")
     typer.echo(f"Graph:     {settings.store.graph}")
-    typer.echo(f"Speaker:   {settings.chat.speaker_name} ({settings.chat.speaker})")
+    typer.echo(f"Speaker:   {settings.chat.speaker} ({settings.chat.speaker_name or 'name from graph'})")
 
 
 @app.command()
@@ -207,7 +207,7 @@ def chat(
 
     while True:
         try:
-            text = input(f"{settings.chat.speaker_name}> ").strip()
+            text = input(f"{session.speaker_name}> ").strip()
         except (EOFError, KeyboardInterrupt):
             typer.echo()
             break

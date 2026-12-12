@@ -63,7 +63,8 @@ class ChatSettings(BaseModel):
 
     speaker: str = Field(default="user", pattern=GRAPH_NAME)
     """Short id of the person typing, e.g. "kyrylo"."""
-    speaker_name: str = "User"
+    speaker_name: str | None = None
+    """Display name; if unset, an existing name is kept, else the id is used."""
     history: int = Field(default=20, ge=1)
     """How many earlier messages the model sees."""
 

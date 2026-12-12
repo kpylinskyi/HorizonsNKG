@@ -48,6 +48,20 @@ def test_history_limit(fake_server):
     assert [m["content"] for m in sent_messages(fake_server)[1:]] == ["ready", "Two."]
 
 
+def test_restart_without_a_name_keeps_the_stored_name(fake_server):
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    Chat(store, client, speaker="kyrylo", speaker_name="Kyrylo").turn("Hi.")
+    again = Chat(store, client, speaker="kyrylo")
+    assert again.speaker_name == "Kyrylo"
+    assert store.conversation()[0]["speaker"] == "Kyrylo"
+
+
+def test_new_speaker_without_a_name_is_named_by_id(fake_server):
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    assert Chat(NKGStore.in_memory(), client, speaker="kyrylo").speaker_name == "kyrylo"
+
+
 def test_failed_answer_keeps_the_message(fake_server):
     chat = make_chat(fake_server)
     fake_server.down = True

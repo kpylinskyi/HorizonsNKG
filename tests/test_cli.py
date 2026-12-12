@@ -148,10 +148,11 @@ def test_chat_stores_and_reloads_the_conversation(config_file, use_fake_server):
     assert result.exit_code == 0, result.output
     assert "Horizons> Tell me more." in result.output
 
-    result = runner.invoke(cli.app, args, input="")
+    result = runner.invoke(cli.app, ["chat", "--speaker", "kyrylo"], input="")
     assert result.exit_code == 0, result.output
     assert "Continuing the conversation (2 earlier messages)" in result.output
     assert "Kyrylo: I slept badly." in result.output
+    assert "Kyrylo> " in result.output
 
 
 def test_chat_reports_model_errors_and_goes_on(config_file, use_fake_server):

@@ -20,13 +20,14 @@ class Chat:
         client: LLMClient,
         *,
         speaker: str,
-        speaker_name: str,
+        speaker_name: str | None = None,
         history: int = 20,
     ) -> None:
         self.store = store
         self.client = client
         self.history = history
-        self.speaker = store.add_perspective(speaker, speaker_name)
+        self.speaker_name = speaker_name or store.holder_label(speaker) or speaker
+        self.speaker = store.add_perspective(speaker, self.speaker_name)
         self.assistant = store.add_perspective(ASSISTANT, "Horizons assistant")
 
     def messages(self) -> list[ChatCompletionMessageParam]:

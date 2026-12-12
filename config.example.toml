@@ -20,8 +20,9 @@ max_retries = 0
 
 [chat]
 # Who is typing: a short id (lowercase, digits, hyphens) and a display name.
+# Without a name, the one already stored is kept; a new speaker gets the id.
 speaker = "user"
-speaker_name = "User"
+# speaker_name = "Kyrylo"
 
 # How many earlier messages the model sees.
 history = 20

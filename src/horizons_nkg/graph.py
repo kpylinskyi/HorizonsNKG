@@ -192,6 +192,15 @@ class NKGStore:
         )
         return {row["g"]: row["n"] for row in counts}
 
+    def holder_label(self, holder: str) -> str | None:
+        """The stored name of ``holder``, if any."""
+        rows = self.query(
+            "SELECT ?a ?label WHERE "
+            "{ GRAPH <urn:horizons:graph:perspectives> { ?a rdfs:label ?label } }",
+            a=node("agent", holder),
+        )
+        return rows[0]["label"] if rows else None
+
     def narrative_versions(self, holder: str) -> list[ox.NamedNode]:
         """Named graphs of one holder's narrative, oldest first."""
         prefix = node("story", holder).value + ":v"
