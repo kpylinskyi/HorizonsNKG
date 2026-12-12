@@ -102,6 +102,8 @@ horizons-nkg/
 
 Most of this is planned and will appear milestone by milestone (see the roadmap below).
 
+The package is installed as `horizons-nkg`, imported as `horizons_nkg` and run as `horizons`.
+
 ## Report
 
 The report compares Semantic Web models for narratives (SEM, DOLCE/DUL,
