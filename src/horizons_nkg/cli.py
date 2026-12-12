@@ -6,11 +6,13 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
 from horizons_nkg import __version__
-from horizons_nkg.config import ConfigError, Settings, load_settings
+from horizons_nkg.config import ChatSettings, ConfigError, Settings, load_settings
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
+from horizons_nkg.loop import Chat
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 graph_app = typer.Typer(no_args_is_help=True, help="Inspect, load and export the graph.")
@@ -65,6 +67,7 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Retries:   {settings.llm.max_retries}")
     typer.echo(f"Store:     {settings.store.path}")
     typer.echo(f"Graph:     {settings.store.graph}")
+    typer.echo(f"Speaker:   {settings.chat.speaker_name} ({settings.chat.speaker})")
 
 
 @app.command()
@@ -167,3 +170,54 @@ def graph_export(
     else:
         output.write_bytes(data)
         typer.echo(f"Wrote {output}.")
+
+
+@app.command()
+def chat(
+    graph: GraphOption = None,
+    speaker: Annotated[str | None, typer.Option(help="Your short id, e.g. kyrylo.")] = None,
+    name: Annotated[str | None, typer.Option(help="Your display name.")] = None,
+    config_file: ConfigOption = None,
+) -> None:
+    """Talk to the model; the conversation is stored in the graph."""
+    settings = _settings(config_file)
+    if speaker is not None:
+        settings.chat.speaker = speaker
+    if name is not None:
+        settings.chat.speaker_name = name
+    try:
+        settings.chat = ChatSettings.model_validate(settings.chat.model_dump())
+    except ValidationError as e:
+        raise _fail(f"Invalid --speaker: {e.errors()[0]['msg']}") from e
+
+    store = _store(settings, graph, create=True)
+    session = Chat(
+        store,
+        LLMClient(settings.llm),
+        speaker=settings.chat.speaker,
+        speaker_name=settings.chat.speaker_name,
+        history=settings.chat.history,
+    )
+    earlier = store.conversation()
+    if earlier:
+        typer.echo(f"Continuing the conversation ({len(earlier)} earlier messages):")
+        for u in earlier[-6:]:
+            typer.echo(f"  {u['speaker']}: {u['text']}")
+    typer.echo("Type a message; /quit or Ctrl-D to stop.")
+
+    while True:
+        try:
+            text = input(f"{settings.chat.speaker_name}> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            typer.echo()
+            break
+        if text in ("/quit", "/exit"):
+            break
+        if not text:
+            continue
+        try:
+            answer = session.turn(text)
+        except LLMError as e:
+            typer.echo(f"Error: {e}", err=True)
+            continue
+        typer.echo(f"Horizons> {answer}")
