@@ -9,9 +9,12 @@ import typer
 
 from horizons_nkg import __version__
 from horizons_nkg.config import ConfigError, Settings, load_settings
+from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+graph_app = typer.Typer(no_args_is_help=True, help="Inspect, load and export the graph.")
+app.add_typer(graph_app, name="graph")
 
 ConfigOption = Annotated[
     Path | None,
@@ -84,3 +87,64 @@ def ping(config_file: ConfigOption = None) -> None:
         raise _fail(str(e)) from e
     typer.echo(f"Reply in {result.seconds:.1f} s: {result.reply}")
     typer.echo("OK: the model server works.")
+
+
+def _store(settings: Settings) -> NKGStore:
+    try:
+        return NKGStore.open(settings.store.path)
+    except GraphError as e:
+        raise _fail(str(e)) from e
+
+
+@graph_app.command("stats")
+def graph_stats(config_file: ConfigOption = None) -> None:
+    """Count the triples in each named graph."""
+    settings = _settings(config_file)
+    counts = _store(settings).stats()
+    typer.echo(f"Store: {settings.store.path}")
+    for graph, n in counts.items():
+        typer.echo(f"{n:>7}  {graph}")
+    typer.echo(f"{sum(counts.values()):>7}  total")
+
+
+@graph_app.command("check")
+def graph_check(config_file: ConfigOption = None) -> None:
+    """Check the graph against the data model."""
+    problems = _store(_settings(config_file)).check()
+    for problem in problems:
+        typer.echo(problem)
+    if problems:
+        raise _fail(f"{len(problems)} problem(s) found.")
+    typer.echo("OK: no problems found.")
+
+
+@graph_app.command("load")
+def graph_load(
+    file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="A TriG file.")],
+    config_file: ConfigOption = None,
+) -> None:
+    """Add the contents of a TriG file to the graph."""
+    store = _store(_settings(config_file))
+    before = len(store)
+    try:
+        store.load_trig(file.read_bytes())
+    except GraphError as e:
+        raise _fail(str(e)) from e
+    store.flush()
+    typer.echo(f"Loaded {len(store) - before} new triples from {file}.")
+
+
+@graph_app.command("export")
+def graph_export(
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="File to write (default: print).")
+    ] = None,
+    config_file: ConfigOption = None,
+) -> None:
+    """Write the graph as TriG, without the vocabulary."""
+    data = _store(_settings(config_file)).export_trig()
+    if output is None:
+        typer.echo(data.decode(), nl=False)
+    else:
+        output.write_bytes(data)
+        typer.echo(f"Wrote {output}.")
