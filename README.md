@@ -1,5 +1,7 @@
 # Horizons
 
+[![CI](https://github.com/kpylinskyi/horizons-nkg/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/kpylinskyi/horizons-nkg/actions/workflows/ci.yml)
+
 Horizons is a research prototype of a **Human–LLM–NKG** interaction system.
 A person talks to a local language model, and a **Narrative Knowledge Graph
 (NKG)** keeps track of whose story is being told: who said what, from which
