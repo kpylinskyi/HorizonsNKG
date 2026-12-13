@@ -17,6 +17,7 @@ from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
 from horizons_nkg.rules import RuleExtractor, RulesUnavailable
+from horizons_nkg.spelling import SpellingCorrector
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 graph_app = typer.Typer(no_args_is_help=True, help="Inspect, load and export the graph.")
@@ -33,6 +34,10 @@ GraphOption = Annotated[
 MethodOption = Annotated[
     str | None,
     typer.Option("--method", "-m", help='"llm" or "rules" (default: [extract] method).'),
+]
+SpellingOption = Annotated[
+    bool | None,
+    typer.Option("--spelling/--no-spelling", help="Rules: fix typos with the model first."),
 ]
 
 
@@ -183,27 +188,34 @@ def graph_export(
         typer.echo(f"Wrote {output}.")
 
 
-def _method(settings: Settings, method: str | None) -> None:
-    """Apply a --method option to the settings."""
-    if method is None:
-        return
-    data = settings.extract.model_dump() | {"method": method}
+def _options(settings: Settings, method: str | None, spelling: bool | None) -> None:
+    """Apply --method and --spelling to the settings."""
+    given = {"method": method, "spelling": spelling}
+    data = settings.extract.model_dump() | {k: v for k, v in given.items() if v is not None}
     try:
         settings.extract = settings.extract.model_validate(data)
     except ValidationError as e:
-        raise _fail(f"Invalid --method: {e.errors()[0]['msg']}") from e
+        raise _fail(f"Invalid --{e.errors()[0]['loc'][0]}: {e.errors()[0]['msg']}") from e
+    if spelling and settings.extract.method != "rules":
+        raise _fail("--spelling applies only to the rules method.")
 
 
 def _extractor_name(settings: Settings) -> str:
     x = settings.extract
-    return f"rules ({x.spacy_model})" if x.method == "rules" else settings.llm.model
+    if x.method == "llm":
+        return settings.llm.model
+    return f"rules ({x.spacy_model})" + (
+        f", spelling by {settings.llm.model}" if x.spelling else ""
+    )
 
 
 def _extractor(store: NKGStore, client: LLMClient, settings: Settings, prompt=None) -> Extractor:
     x = settings.extract
     if x.method == "rules":
         try:
-            return RuleExtractor(store, model=x.spacy_model)
+            fix = SpellingCorrector(client) if x.spelling else None
+            name = _extractor_name(settings)
+            return RuleExtractor(store, model=x.spacy_model, corrector=fix, agent=name)
         except RulesUnavailable as e:
             raise _fail(str(e)) from e
     options = {"retries": x.retries, "think": x.think, "max_tokens": x.max_tokens}
@@ -280,13 +292,14 @@ def extract(
         bool, typer.Option("--all", help="Include extracted messages (needs --dry-run).")
     ] = False,
     method: MethodOption = None,
+    spelling: SpellingOption = None,
     config_file: ConfigOption = None,
 ) -> None:
     """Extract stored messages that have not been extracted yet, and report the rate."""
     if all_ and not dry_run:
         raise _fail("--all would extract messages a second time; use it with --dry-run.")
     settings = _settings(config_file)
-    _method(settings, method)
+    _options(settings, method, spelling)
     store = _store(settings, graph)
     extractor = _extractor(store, LLMClient(settings.llm), settings)
     pending = store.unextracted(include_extracted=all_)
@@ -327,11 +340,12 @@ def evaluate(
     prompt: Annotated[Path | None, typer.Option(exists=True, help="A prompt file to try.")] = None,
     show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
     method: MethodOption = None,
+    spelling: SpellingOption = None,
     config_file: ConfigOption = None,
 ) -> None:
     """Replay a gold conversation into an empty graph and score the extraction."""
     settings = _settings(config_file)
-    _method(settings, method)
+    _options(settings, method, spelling)
     if prompt is not None and settings.extract.method != "llm":
         raise _fail("--prompt applies only to the llm method.")
     try:

@@ -89,6 +89,8 @@ class ExtractSettings(BaseModel):
     """With the model, or with spaCy's parser and rules (needs the ``rules`` extra)."""
     spacy_model: str = "en_core_web_trf"
     """The spaCy model the rules use."""
+    spelling: bool = False
+    """Let the model fix typos before the rules parse; only small changes inside words stay."""
     retries: int = Field(default=2, ge=0)
     """How often to ask again when the model's JSON is unusable."""
     think: bool = False

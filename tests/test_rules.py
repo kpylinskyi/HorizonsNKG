@@ -93,3 +93,15 @@ def test_score_on_the_conversation_the_rules_were_written_for():
     report = score(GOLD, xs)
     assert str(report.total("claims")) == "9/10"
     assert str(report.total("events")) == "10/10"
+
+
+@needs_model
+def test_a_corrector_runs_before_the_parse():
+    store = NKGStore.in_memory()
+    me = store.add_perspective("kyrylo", "Kyrylo")
+    x = RuleExtractor(store, model=MODEL, corrector=lambda t: t.replace("hovewer", "however"))
+    u = store.add_utterance("I was tired, hovewer I worked.", perspective=me)
+    outcome = x.process(
+        "I was tired, hovewer I worked.", speaker="kyrylo", speaker_name="K", utterance=u
+    )
+    assert all("hovewer" not in e.label for e in outcome.extraction.events)

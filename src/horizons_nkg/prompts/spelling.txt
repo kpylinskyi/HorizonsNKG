@@ -1,0 +1,6 @@
+Correct the spelling mistakes in this message. Change only misspelled words: keep every
+other word, the word order, the punctuation and all names as they are. Do not fix grammar.
+Reply with the corrected message only.
+
+Message:
+{text}

@@ -37,6 +37,9 @@ method = "llm"
 # The spaCy model for the rules method.
 spacy_model = "en_core_web_trf"
 
+# Rules method: let the model fix typos first; only small changes inside words are kept.
+spelling = false
+
 # How often to ask again when the model's JSON is unusable.
 retries = 2
 

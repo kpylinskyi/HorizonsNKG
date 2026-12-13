@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from functools import cache
 
 from horizons_nkg.extract import ExtractionError, Extractor
@@ -73,11 +74,22 @@ def _date(text: str) -> str | None:
 class RuleExtractor(Extractor):
     """Reads a message with spaCy's parser and turns known patterns into structure."""
 
-    def __init__(self, store: NKGStore, *, model: str = "en_core_web_trf") -> None:
+    def __init__(
+        self,
+        store: NKGStore,
+        *,
+        model: str = "en_core_web_trf",
+        corrector: Callable[[str], str] | None = None,
+        agent: str | None = None,
+    ) -> None:
         self.nlp = _load(model)
-        super().__init__(store, agent=f"rules ({model})")
+        self.corrector = corrector
+        super().__init__(store, agent=agent or f"rules ({model})")
 
     def extract(self, text: str, *, speaker: str, speaker_name: str) -> tuple[TurnExtraction, int]:
+        """Parse ``text``, after the corrector's typo fixes if there is one."""
+        if self.corrector is not None:
+            text = self.corrector(text)
         x = _Reader(self.store, speaker).read(self.nlp(text))
         try:
             return self.check(x, speaker=speaker), 1
