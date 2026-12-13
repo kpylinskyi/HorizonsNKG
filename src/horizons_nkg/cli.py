@@ -243,13 +243,21 @@ def chat(
 def extract(
     graph: GraphOption = None,
     show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Extract but write nothing to the graph.")
+    ] = False,
+    all_: Annotated[
+        bool, typer.Option("--all", help="Include extracted messages (needs --dry-run).")
+    ] = False,
     config_file: ConfigOption = None,
 ) -> None:
     """Extract stored messages that have not been extracted yet, and report the rate."""
+    if all_ and not dry_run:
+        raise _fail("--all would extract messages a second time; use it with --dry-run.")
     settings = _settings(config_file)
     store = _store(settings, graph)
     extractor = _extractor(store, LLMClient(settings.llm), settings)
-    pending = store.unextracted()
+    pending = store.unextracted(include_extracted=all_)
     if not pending:
         typer.echo("Nothing to extract: every message has been extracted.")
         return
@@ -261,6 +269,7 @@ def extract(
                 speaker=u["perspective"].rsplit(":", 1)[1],
                 speaker_name=u["speaker"],
                 utterance=ox.NamedNode(u["utterance"]),
+                write=not dry_run,
             )
         except LLMError as e:
             raise _fail(str(e)) from e
@@ -276,5 +285,5 @@ def extract(
     if tried:
         typer.echo(
             f"Extracted {done} of {tried} messages ({done / tried:.0%}); "
-            f"{first_try} on the first try."
+            f"{first_try} on the first try." + (" Dry run: nothing was written." if dry_run else "")
         )

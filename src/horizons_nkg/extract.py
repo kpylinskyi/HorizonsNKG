@@ -30,6 +30,15 @@ SINGULAR = {"events": "event", "people": "person", "claims": "claim", "framings"
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
 
+def _counts(x: TurnExtraction) -> dict[str, int]:
+    return {
+        "events": len(x.events),
+        "people": len(x.people),
+        "claims": len(x.claims),
+        "framings": len(x.framings),
+    }
+
+
 def _listing(ids: dict[str, str]) -> str:
     return ", ".join(f"{k} ({v})" for k, v in ids.items()) or "none"
 
@@ -153,20 +162,22 @@ class Extractor:
             )
         store.record_extraction(utterance, model=self.client.settings.model)
         store.flush()
-        return {
-            "events": len(x.events),
-            "people": len(x.people),
-            "claims": len(x.claims),
-            "framings": len(x.framings),
-        }
+        return _counts(x)
 
     def process(
-        self, text: str, *, speaker: str, speaker_name: str, utterance: ox.NamedNode
+        self,
+        text: str,
+        *,
+        speaker: str,
+        speaker_name: str,
+        utterance: ox.NamedNode,
+        write: bool = True,
     ) -> Outcome:
-        """Extract and store one message; a failure is reported, not raised."""
+        """Extract one message and, if ``write``, store it; a failure is reported, not raised."""
         try:
             extraction, attempts = self.extract(text, speaker=speaker, speaker_name=speaker_name)
         except ExtractionError as e:
             return Outcome(attempts=self.retries + 1, error=str(e))
-        counts = self.write(extraction, speaker=speaker, utterance=utterance)
-        return Outcome(attempts, counts, extraction=extraction)
+        if write:
+            self.write(extraction, speaker=speaker, utterance=utterance)
+        return Outcome(attempts, _counts(extraction), extraction=extraction)

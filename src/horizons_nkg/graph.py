@@ -220,8 +220,11 @@ class NKGStore:
         )
         return {_local(r["a"]): r["name"] for r in rows}
 
-    def unextracted(self) -> list[dict]:
-        """Utterances, other than the assistant's, that no extraction has used yet."""
+    def unextracted(self, *, include_extracted: bool = False) -> list[dict]:
+        """Utterances, other than the assistant's, that no extraction has used yet.
+
+        With ``include_extracted``, all of them.
+        """
         used = {
             r["u"]
             for r in self.query(
@@ -232,7 +235,7 @@ class NKGStore:
         return [
             u
             for u in self.run("conversation")
-            if u["perspective"] != assistant and u["utterance"] not in used
+            if u["perspective"] != assistant and (include_extracted or u["utterance"] not in used)
         ]
 
     def record_extraction(

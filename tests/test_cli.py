@@ -210,3 +210,25 @@ def test_extract_command_catches_up_and_reports_the_rate(config_file, use_fake_s
     assert "Extracted 1 of 1 messages (100%)" in result.output
     assert '"label": "two"' in result.output
     assert "Nothing to extract" in runner.invoke(cli.app, ["extract"]).output
+
+
+def test_dry_run_all_extracts_again_without_writing(config_file, use_fake_server, isolated):
+    (isolated / "config.toml").write_text('[store]\npath = "graph"\n[extract]\nenabled = false\n')
+    runner.invoke(cli.app, ["chat", "--speaker", "kyrylo"], input="One.\nTwo.\n")
+    use_fake_server.extractions = ["{}"]
+    runner.invoke(cli.app, ["extract"])
+    before = runner.invoke(cli.app, ["graph", "export"]).output
+
+    use_fake_server.extractions = ['{"events": [{"id": "x", "label": "x"}]}', "{}"]
+    result = runner.invoke(cli.app, ["extract", "--dry-run", "--all", "--show"])
+    assert result.exit_code == 0, result.output
+    assert "[1/2] message 1: noted: 1 event" in result.output
+    assert '"label": "x"' in result.output
+    assert "Dry run: nothing was written." in result.output
+    assert runner.invoke(cli.app, ["graph", "export"]).output == before
+
+
+def test_all_without_dry_run_is_refused(config_file):
+    result = runner.invoke(cli.app, ["extract", "--all"])
+    assert result.exit_code == 1
+    assert "use it with --dry-run" in result.output
