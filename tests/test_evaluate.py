@@ -146,3 +146,11 @@ def test_prompt_needs_the_llm_method(use_fake_server, isolated):
     result = CliRunner().invoke(cli.app, args)
     assert result.exit_code == 1
     assert "--prompt applies only to the llm method" in result.output
+
+
+@pytest.mark.parametrize("path", sorted(GOLD_FILE.parent.glob("*.json")), ids=lambda p: p.stem)
+def test_every_gold_file_gives_full_marks_to_a_perfect_model(path):
+    gold = Gold.load(path)
+    report = score(gold, [TurnExtraction.model_validate(perfect(m)) for m in gold.messages])
+    assert all(report.total(c).found == report.total(c).total for c in CATEGORIES)
+    assert report.lines()[-3:-1] == ["Extra: none", "Same event, several ids: none"]

@@ -1,0 +1,95 @@
+{
+  "about": "Held-out set: eight messages about study tasks and plans, written after the rules were frozen. Names are invented.",
+  "speaker": "kyrylo",
+  "speaker_name": "Kyrylo",
+  "events": {
+    "stress": ["stress"],
+    "too-many-classes": ["too much", "too many", "many classes", "workload"],
+    "colliding-deadlines": ["collid", "clash", "overlap", "deadlines"],
+    "finished-assignment": ["assignment", "contribut", "submit"],
+    "used-ai-agent": ["agent", "ai coding", "using ai"],
+    "saved-energy": ["energy"],
+    "learn-parallel": ["understand", "learn", "study parallel"],
+    "exam": ["exam"],
+    "eyetracking-presentation": ["eyetracking", "eye tracking", "workshop", "deck"],
+    "vesna-analysis": ["analysis", "notes"],
+    "startup-presentation": ["startup"],
+    "vr-business-plan": ["business", "buisness", "helmet", "interior"],
+    "ai-games-project": ["games"],
+    "npc-city": ["npc", "city", "gta"],
+    "consultation": ["consultation"],
+    "present-progress": ["progress"],
+    "built-project": ["managed", "built", "building"],
+    "tired": ["tired"],
+    "break": ["break"],
+    "visit-mom": ["visit"],
+    "buy-tickets": ["ticket"],
+    "visa": ["visa"],
+    "renderer": ["renderer", "gpu"],
+    "project-skeleton": ["skeleton", "window"],
+    "repo-setup": ["repo", "linter", "formatter", "release"],
+    "show-triangle": ["triangle"],
+    "next-consultation": ["consultation"]
+  },
+  "people": {
+    "vesna": ["vesna"],
+    "mila": ["mila"],
+    "supervisor": ["supervisor", "rui", "pereira"],
+    "mom": ["mom", "mother"],
+    "promoter": ["promot"]
+  },
+  "messages": [
+    {
+      "text": "I am stressed out because I have too much classes and deadlines are colliding with each other",
+      "events": [{"id": "stress"}, {"id": "too-many-classes"}, {"id": "colliding-deadlines"}],
+      "claims": [
+        {"subject": "too-many-classes", "relation": "causes", "object": "stress", "holder": "kyrylo"},
+        {"subject": "colliding-deadlines", "relation": "causes", "object": "stress", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "I done parallel programming assignment today, hovewer it was done using AI coding agent. Assignment is contributed before deadline, this saves my energy now, but I will need to understand parallel programming in next month to prepare for exam.",
+      "events": [{"id": "finished-assignment"}, {"id": "used-ai-agent"}, {"id": "saved-energy"}, {"id": "learn-parallel"}, {"id": "exam"}],
+      "claims": [
+        {"subject": "used-ai-agent", "relation": "enables", "object": "finished-assignment", "holder": "kyrylo"},
+        {"subject": "finished-assignment", "relation": "causes", "object": "saved-energy", "holder": "kyrylo"},
+        {"subject": "learn-parallel", "relation": "enables", "object": "exam", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "I have to prepare a presentation for my eyetracking workshop this night or tommorow morning, my partner Vesna prepared data analysis and some notes and now is my part to make the presentation deck.",
+      "events": [{"id": "eyetracking-presentation"}, {"id": "vesna-analysis"}],
+      "people": [{"id": "vesna", "role": "partner"}],
+      "claims": [
+        {"subject": "vesna-analysis", "relation": "before", "object": "eyetracking-presentation", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "There is also another presentation I have to prepare - it will be for my startups classes. I have a buisness plan for VR helmet interior design project. Hovewer I haven't started yet. I am also not sure when deadline will be, I signed up for next week, but I may need to present it tomorrow if fortune will be not on my side.",
+      "events": [{"id": "startup-presentation"}, {"id": "vr-business-plan"}]
+    },
+    {
+      "text": "We are agreed with my classmate - Mila to work together on AI in games project, I proposed to make a city with NPC's that bahve like in GTA game. Mila is excited with this concept, but we haven't started yet.",
+      "events": [{"id": "ai-games-project"}, {"id": "npc-city"}],
+      "people": [{"id": "mila", "role": "classmate"}]
+    },
+    {
+      "text": "Rui Da Costa Pereira - my supervisor has scheduled consultation in 4 days, I have to present my progress on exploring narrative knowladge graphs and prototype of humman-llm-nkg system. I believe I have managed in building this project. But there is still a lot to do!",
+      "events": [{"id": "consultation"}, {"id": "present-progress"}, {"id": "built-project"}],
+      "people": [{"id": "supervisor", "role": "supervisor"}]
+    },
+    {
+      "text": "I am so tired and looking forward for a break, I am planning to visit my mom in Edinburgh. She want's me to buy tickets today. I also have to aplly for VISA for Polish citizens.",
+      "events": [{"id": "tired"}, {"id": "break"}, {"id": "visit-mom"}, {"id": "buy-tickets"}, {"id": "visa"}],
+      "people": [{"id": "mom"}]
+    },
+    {
+      "text": "My thesis promoter is pushing me towards starting my GPU-driven renderer. I have prepared project skeleton, it shows window. But most importantly - I created a well structured repo with CI and releases, formatter and linter. Promotor expects me to show a triangle in week and a half on next consultation.",
+      "events": [{"id": "renderer"}, {"id": "project-skeleton"}, {"id": "repo-setup"}, {"id": "show-triangle"}, {"id": "next-consultation"}],
+      "people": [{"id": "promoter"}],
+      "claims": [
+        {"subject": "show-triangle", "relation": "before", "object": "next-consultation", "holder": "promoter"}
+      ]
+    }
+  ]
+}
