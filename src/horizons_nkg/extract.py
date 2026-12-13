@@ -43,6 +43,7 @@ class Outcome:
     attempts: int
     counts: dict[str, int] = field(default_factory=dict)
     error: str | None = None
+    extraction: TurnExtraction | None = None
 
     @property
     def ok(self) -> bool:
@@ -56,10 +57,24 @@ class Outcome:
 
 
 class Extractor:
-    def __init__(self, store: NKGStore, client: LLMClient, *, retries: int = 2) -> None:
+    def __init__(
+        self,
+        store: NKGStore,
+        client: LLMClient,
+        *,
+        retries: int = 2,
+        think: bool = False,
+        max_tokens: int = 2048,
+    ) -> None:
         self.store = store
         self.client = client
         self.retries = retries
+        self.options = {
+            "temperature": 0,
+            "response_format": RESPONSE_FORMAT,
+            "reasoning_effort": None if think else "none",
+            "max_tokens": max_tokens,
+        }
 
     def parse(self, reply: str, *, speaker: str) -> TurnExtraction:
         """Validate the model's reply; raises ``ValueError`` with a readable reason."""
@@ -72,10 +87,10 @@ class Extractor:
                 f"does not match the schema: {e.errors()[0]['msg']} "
                 f"at {'.'.join(map(str, e.errors()[0]['loc']))}"
             ) from e
+        known_events = set(self.store.known_events())
+        extraction.add_missing_events(known_events)
         problems = extraction.problems(
-            speaker=speaker,
-            events=set(self.store.known_events()),
-            people=set(self.store.known_people()),
+            speaker=speaker, events=known_events, people=set(self.store.known_people())
         )
         if problems:
             raise ValueError("; ".join(problems))
@@ -93,7 +108,7 @@ class Extractor:
         )
         messages = [{"role": "user", "content": prompt}]
         for attempt in range(1, self.retries + 2):
-            reply = self.client.chat(messages, temperature=0, response_format=RESPONSE_FORMAT)
+            reply = self.client.chat(messages, **self.options)
             try:
                 return self.parse(reply, speaker=speaker), attempt
             except ValueError as e:
@@ -153,4 +168,5 @@ class Extractor:
             extraction, attempts = self.extract(text, speaker=speaker, speaker_name=speaker_name)
         except ExtractionError as e:
             return Outcome(attempts=self.retries + 1, error=str(e))
-        return Outcome(attempts, self.write(extraction, speaker=speaker, utterance=utterance))
+        counts = self.write(extraction, speaker=speaker, utterance=utterance)
+        return Outcome(attempts, counts, extraction=extraction)

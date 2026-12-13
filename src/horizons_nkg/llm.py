@@ -60,11 +60,17 @@ class LLMClient:
         *,
         temperature: float | None = None,
         response_format: dict | None = None,
+        reasoning_effort: str | None = None,
+        max_tokens: int | None = None,
     ) -> str:
         """Send a conversation and return the text of the reply."""
-        extra: dict = {} if temperature is None else {"temperature": temperature}
-        if response_format is not None:
-            extra["response_format"] = response_format
+        options = {
+            "temperature": temperature,
+            "response_format": response_format,
+            "reasoning_effort": reasoning_effort,
+            "max_tokens": max_tokens,
+        }
+        extra = {k: v for k, v in options.items() if v is not None}
         try:
             response = self._client.chat.completions.create(
                 model=self.settings.model, messages=messages, **extra

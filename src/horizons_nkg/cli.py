@@ -175,6 +175,11 @@ def graph_export(
         typer.echo(f"Wrote {output}.")
 
 
+def _extractor(store: NKGStore, client: LLMClient, settings: Settings) -> Extractor:
+    x = settings.extract
+    return Extractor(store, client, retries=x.retries, think=x.think, max_tokens=x.max_tokens)
+
+
 @app.command()
 def chat(
     graph: GraphOption = None,
@@ -195,7 +200,7 @@ def chat(
 
     store = _store(settings, graph, create=True)
     client = LLMClient(settings.llm)
-    extractor = Extractor(store, client, retries=settings.extract.retries)
+    extractor = _extractor(store, client, settings)
     session = Chat(
         store,
         client,
@@ -235,16 +240,20 @@ def chat(
 
 
 @app.command()
-def extract(graph: GraphOption = None, config_file: ConfigOption = None) -> None:
+def extract(
+    graph: GraphOption = None,
+    show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
+    config_file: ConfigOption = None,
+) -> None:
     """Extract stored messages that have not been extracted yet, and report the rate."""
     settings = _settings(config_file)
     store = _store(settings, graph)
-    extractor = Extractor(store, LLMClient(settings.llm), retries=settings.extract.retries)
+    extractor = _extractor(store, LLMClient(settings.llm), settings)
     pending = store.unextracted()
     if not pending:
         typer.echo("Nothing to extract: every message has been extracted.")
         return
-    first_try = done = 0
+    first_try = done = tried = 0
     for i, u in enumerate(pending, start=1):
         try:
             outcome = extractor.process(
@@ -255,10 +264,17 @@ def extract(graph: GraphOption = None, config_file: ConfigOption = None) -> None
             )
         except LLMError as e:
             raise _fail(str(e)) from e
+        except KeyboardInterrupt:
+            typer.echo("\nStopped; the remaining messages stay unextracted.")
+            break
+        tried += 1
         done += outcome.ok
         first_try += outcome.ok and outcome.attempts == 1
         typer.echo(f"[{i}/{len(pending)}] message {u['order']}: {outcome.summary()}")
-    typer.echo(
-        f"Extracted {done} of {len(pending)} messages ({done / len(pending):.0%}); "
-        f"{first_try} on the first try."
-    )
+        if show and outcome.extraction is not None:
+            typer.echo(outcome.extraction.model_dump_json(indent=2, exclude_defaults=True))
+    if tried:
+        typer.echo(
+            f"Extracted {done} of {tried} messages ({done / tried:.0%}); "
+            f"{first_try} on the first try."
+        )

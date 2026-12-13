@@ -34,6 +34,12 @@ enabled = true
 # How often to ask again when the model's JSON is unusable.
 retries = 2
 
+# Reasoning before the JSON. Off: with Ollama it can stall structured output.
+think = false
+
+# Upper limit on each reply, so a runaway generation stops.
+max_tokens = 2048
+
 [store]
 # Folder holding all graphs; relative paths are relative to this file.
 path = "data/graph"

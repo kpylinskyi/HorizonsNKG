@@ -87,6 +87,10 @@ class ExtractSettings(BaseModel):
     """Extract each chat message before answering."""
     retries: int = Field(default=2, ge=0)
     """How often to ask again when the model's JSON is unusable."""
+    think: bool = False
+    """Let reasoning models think first; off, because thinking can stall JSON output."""
+    max_tokens: int = Field(default=2048, ge=256)
+    """Upper limit on the reply, so a runaway generation stops."""
 
 
 class Settings(BaseModel):
