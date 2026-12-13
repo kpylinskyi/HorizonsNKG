@@ -5,35 +5,19 @@ The speaker is {speaker_name} (id "{speaker}"). Record only what the message say
 - people: anyone new the speaker quotes or mentions as having a view, with their role
   if given. People listed below are already known: use their ids, do not list them;
 - claims: links between two events, held by the speaker or by a person they quote.
-  "My supervisor thinks it's the deadlines" is a claim held by the supervisor. When the
-  speaker takes over someone's view ("maybe X is right", "X might have a point",
-  "now I think"), the claim is held by the speaker.
-  Every new event a claim links, causes included ("deadlines"), must be listed in events.
+  "My supervisor thinks it's the deadlines" is a claim held by the supervisor.
+  Every event a claim links, causes included ("deadlines"), must be listed in events.
   Direction matters: subject is the cause (or earlier event), object the effect (or
   later one). "My coach says the rain made the match late" gives
-  {{"subject": "rain", "relation": "causes", "object": "late-match", "holder": "coach"}}.
-  "And then" or "after that" is order, not cause: use "before", earlier event first;
+  {{"subject": "rain", "relation": "causes", "object": "late-match", "holder": "coach"}};
 - framings: metaphors the speaker uses ("I'm fighting it" borrows from "battle").
-
-"It", "this" and "that" usually mean an event already known or named earlier in the
-message: use its id. A date belongs to the event it describes. To date a known event,
-list it again with the date. A date or an opinion is never an event of its own.
 
 Reuse these ids when the message refers to something already known:
 Events: {events}
 People: {people}
-Claims: {claims}
 
 Use new short ids (lowercase, hyphens) for anything new. Leave a list empty if the
 message has nothing for it. Do not add causes, people or metaphors that are not in it.
-
-Two examples from another conversation:
-- With "knee-pain" known, "It started in March 2025" gives
-  {{"events": [{{"id": "knee-pain", "label": "knee pain", "date": "2025-03"}}]}}
-- With "rain causes late-match (held by coach)" known, "so the coach might have a point"
-  gives the same claim, now held by the speaker:
-  {{"claims": [{{"subject": "rain", "relation": "causes", "object": "late-match",
-  "holder": "{speaker}", "quote": "the coach might have a point"}}]}}
 
 Message:
 {text}

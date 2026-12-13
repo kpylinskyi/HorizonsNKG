@@ -124,23 +124,21 @@ def test_known_event_gets_a_date_but_keeps_its_label(extractor, fake_server):
     assert "sleeping badly" not in event
 
 
-def test_prompt_covers_changes_of_mind_order_and_reference(extractor, fake_server):
-    extractor.extract("x", speaker="kyrylo", speaker_name="Kyrylo")
-    prompt = last_request(fake_server)["messages"][0]["content"]
-    assert "the claim is held by the speaker" in prompt
-    assert 'use "before"' in prompt
-    assert "To date a known event" in prompt
-    assert '"holder": "kyrylo", "quote": "the coach might have a point"' in prompt
-
-
 def test_known_ids_are_offered_for_reuse(extractor, fake_server):
     extract_gold(extractor, fake_server)
     extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")
     prompt = last_request(fake_server)["messages"][0]["content"]
     assert "bad-sleep (bad sleep)" in prompt
     assert "supervisor (my supervisor)" in prompt
-    assert "deadlines causes bad-sleep (held by supervisor)" in prompt
     assert "assistant" not in prompt.split("People:")[1].split("\n")[0]
+
+
+def test_a_variant_can_list_known_claims(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    extractor.prompt = "Claims: {claims}\n{text}"
+    extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")
+    prompt = last_request(fake_server)["messages"][0]["content"]
+    assert "deadlines causes bad-sleep (held by supervisor)" in prompt
 
 
 def test_unusable_json_is_retried_with_the_reason(extractor, fake_server):
