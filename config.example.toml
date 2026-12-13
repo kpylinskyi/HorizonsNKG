@@ -36,7 +36,7 @@ enabled = true
 method = "llm"
 
 # Hybrid: claims from "rules", the model's claims "confirmed" by a linking word, or "both".
-claims = "both"
+claims = "rules"
 
 # The spaCy model for the rules method.
 spacy_model = "en_core_web_trf"

@@ -1,7 +1,7 @@
 """Combine the model and the rules: events and people from the model, claims from the parser.
 
-``claims`` chooses the claims: ``rules`` keeps the rules' claims, ``confirmed`` keeps the
-model's claims whose sentence has a linking word, ``both`` keeps either.
+``claims`` chooses the claims: ``rules`` (the default, best precision so far) keeps the rules'
+claims, ``confirmed`` keeps the model's claims whose sentence has a linking word, ``both`` either.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ class HybridExtractor(Extractor):
         llm: LLMExtractor,
         rules: RuleExtractor,
         *,
-        claims: Claims = "both",
+        claims: Claims = "rules",
         agent: str | None = None,
     ) -> None:
         super().__init__(llm.store, agent=agent or f"hybrid ({llm.agent} + {rules.agent})")

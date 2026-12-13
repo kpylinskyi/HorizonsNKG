@@ -109,3 +109,7 @@ def test_invalid_toml_is_an_error(isolated):
     (isolated / "config.toml").write_text("[llm\n")
     with pytest.raises(ConfigError, match="not valid TOML"):
         load_settings(environ={})
+
+
+def test_hybrid_keeps_rule_claims_by_default():
+    assert Settings().extract.claims == "rules"
