@@ -1,0 +1,156 @@
+"""Turn one message into events, people, claims and framings, and store them."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from importlib.resources import files
+
+import pyoxigraph as ox
+from pydantic import ValidationError
+
+from horizons_nkg.config import ASSISTANT
+from horizons_nkg.graph import NKGStore, faro, node
+from horizons_nkg.llm import LLMClient
+from horizons_nkg.schemas import TurnExtraction, json_schema
+
+PROMPT = files("horizons_nkg") / "prompts" / "extract.txt"
+RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {"name": "turn_extraction", "schema": json_schema()},
+}
+RELATIONS = {
+    "causes": faro.causes,
+    "enables": faro.enables,
+    "prevents": faro.prevents,
+    "before": faro.before,
+}
+SINGULAR = {"events": "event", "people": "person", "claims": "claim", "framings": "framing"}
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+
+
+def _listing(ids: dict[str, str]) -> str:
+    return ", ".join(f"{k} ({v})" for k, v in ids.items()) or "none"
+
+
+class ExtractionError(Exception):
+    """The model did not return a usable extraction, even after retries."""
+
+
+@dataclass
+class Outcome:
+    attempts: int
+    counts: dict[str, int] = field(default_factory=dict)
+    error: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None
+
+    def summary(self) -> str:
+        if not self.ok:
+            return f"extraction failed: {self.error}"
+        parts = [f"{n} {name if n > 1 else SINGULAR[name]}" for name, n in self.counts.items() if n]
+        return "noted: " + (", ".join(parts) if parts else "nothing to extract")
+
+
+class Extractor:
+    def __init__(self, store: NKGStore, client: LLMClient, *, retries: int = 2) -> None:
+        self.store = store
+        self.client = client
+        self.retries = retries
+
+    def parse(self, reply: str, *, speaker: str) -> TurnExtraction:
+        """Validate the model's reply; raises ``ValueError`` with a readable reason."""
+        try:
+            extraction = TurnExtraction.model_validate(json.loads(_FENCE.sub("", reply.strip())))
+        except json.JSONDecodeError as e:
+            raise ValueError(f"not valid JSON ({e.msg})") from e
+        except ValidationError as e:
+            raise ValueError(
+                f"does not match the schema: {e.errors()[0]['msg']} "
+                f"at {'.'.join(map(str, e.errors()[0]['loc']))}"
+            ) from e
+        problems = extraction.problems(
+            speaker=speaker,
+            events=set(self.store.known_events()),
+            people=set(self.store.known_people()),
+        )
+        if problems:
+            raise ValueError("; ".join(problems))
+        return extraction
+
+    def extract(self, text: str, *, speaker: str, speaker_name: str) -> tuple[TurnExtraction, int]:
+        """Ask the model, retrying with the reason when its answer is unusable."""
+        people = {k: v for k, v in self.store.known_people().items() if k != ASSISTANT}
+        prompt = PROMPT.read_text(encoding="utf-8").format(
+            speaker=speaker,
+            speaker_name=speaker_name,
+            events=_listing(self.store.known_events()),
+            people=_listing(people),
+            text=text,
+        )
+        messages = [{"role": "user", "content": prompt}]
+        for attempt in range(1, self.retries + 2):
+            reply = self.client.chat(messages, temperature=0, response_format=RESPONSE_FORMAT)
+            try:
+                return self.parse(reply, speaker=speaker), attempt
+            except ValueError as e:
+                reason = str(e)
+                messages += [
+                    {"role": "assistant", "content": reply},
+                    {
+                        "role": "user",
+                        "content": f"That is not usable: {reason}. Reply with corrected JSON only.",
+                    },
+                ]
+        raise ExtractionError(f"{reason} (after {self.retries + 1} attempts)")
+
+    def write(self, x: TurnExtraction, *, speaker: str, utterance: ox.NamedNode) -> dict[str, int]:
+        """Store an extraction; claims of quoted people are marked as reported by the speaker."""
+        store, me = self.store, node("perspective", speaker)
+        for e in x.events:
+            store.add_event(e.id, e.label, when=e.date)
+        for p in x.people:
+            if p.id != speaker:
+                community = store.add_community(p.role) if p.role else None
+                store.add_perspective(p.id, p.name, community=community)
+        for c in x.claims:
+            holder = node("perspective", c.holder)
+            store.add_claim(
+                node("event", c.subject),
+                RELATIONS[c.relation],
+                node("event", c.object),
+                perspective=holder,
+                evidence=c.quote,
+                reported_by=None if holder == me else me,
+                source=utterance,
+            )
+        for f in x.framings:
+            store.add_framing(
+                f.id,
+                perspective=me,
+                source=f.source,
+                target=node("event", f.target) if f.target else None,
+                entails=f.entails,
+                evidence=f.expression,
+            )
+        store.record_extraction(utterance, model=self.client.settings.model)
+        store.flush()
+        return {
+            "events": len(x.events),
+            "people": len(x.people),
+            "claims": len(x.claims),
+            "framings": len(x.framings),
+        }
+
+    def process(
+        self, text: str, *, speaker: str, speaker_name: str, utterance: ox.NamedNode
+    ) -> Outcome:
+        """Extract and store one message; a failure is reported, not raised."""
+        try:
+            extraction, attempts = self.extract(text, speaker=speaker, speaker_name=speaker_name)
+        except ExtractionError as e:
+            return Outcome(attempts=self.retries + 1, error=str(e))
+        return Outcome(attempts, self.write(extraction, speaker=speaker, utterance=utterance))

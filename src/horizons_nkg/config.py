@@ -80,12 +80,22 @@ class ChatSettings(BaseModel):
         return speaker
 
 
+class ExtractSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = True
+    """Extract each chat message before answering."""
+    retries: int = Field(default=2, ge=0)
+    """How often to ask again when the model's JSON is unusable."""
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
     store: StoreSettings = Field(default_factory=StoreSettings)
     chat: ChatSettings = Field(default_factory=ChatSettings)
+    extract: ExtractSettings = Field(default_factory=ExtractSettings)
     source: Path | None = Field(default=None, exclude=True)
     """File the settings came from; None for defaults."""
 

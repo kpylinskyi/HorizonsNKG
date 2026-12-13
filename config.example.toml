@@ -27,6 +27,13 @@ speaker = "user"
 # How many earlier messages the model sees.
 history = 20
 
+[extract]
+# Extract claims, people and metaphors from each chat message before answering.
+enabled = true
+
+# How often to ask again when the model's JSON is unusable.
+retries = 2
+
 [store]
 # Folder holding all graphs; relative paths are relative to this file.
 path = "data/graph"

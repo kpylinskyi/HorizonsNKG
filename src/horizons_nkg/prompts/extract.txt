@@ -1,0 +1,18 @@
+Extract the structure of one message from a conversation, as JSON.
+
+The speaker is {speaker_name} (id "{speaker}"). Record only what the message says:
+- events: things that happened or states someone is in ("started my thesis", "bad sleep");
+- people: anyone the speaker quotes or mentions as having a view, with their role if given;
+- claims: links between two events, held by the speaker or by a person they quote.
+  "My supervisor thinks it's the deadlines" is a claim held by the supervisor;
+- framings: metaphors the speaker uses ("I'm fighting it" borrows from "battle").
+
+Reuse these ids when the message refers to something already known:
+Events: {events}
+People: {people}
+
+Use new short ids (lowercase, hyphens) for anything new. Leave a list empty if the
+message has nothing for it. Do not add causes, people or metaphors that are not in it.
+
+Message:
+{text}
