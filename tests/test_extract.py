@@ -130,6 +130,7 @@ def test_prompt_covers_changes_of_mind_order_and_reference(extractor, fake_serve
     assert "the claim is held by the speaker" in prompt
     assert 'use "before"' in prompt
     assert "To date a known event" in prompt
+    assert '"holder": "kyrylo", "quote": "the coach might have a point"' in prompt
 
 
 def test_known_ids_are_offered_for_reuse(extractor, fake_server):
@@ -138,6 +139,7 @@ def test_known_ids_are_offered_for_reuse(extractor, fake_server):
     prompt = last_request(fake_server)["messages"][0]["content"]
     assert "bad-sleep (bad sleep)" in prompt
     assert "supervisor (my supervisor)" in prompt
+    assert "deadlines causes bad-sleep (held by supervisor)" in prompt
     assert "assistant" not in prompt.split("People:")[1].split("\n")[0]
 
 

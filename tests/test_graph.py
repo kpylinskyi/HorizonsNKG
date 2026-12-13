@@ -114,6 +114,14 @@ def test_repeated_claim_keeps_first_time_and_all_wordings():
     assert [t["t"] for t in times] == ["2026-11-01T00:00:00Z"]
 
 
+def test_known_claims_are_listed_by_id():
+    store = NKGStore.in_memory()
+    user = store.add_perspective("user", "Ola")
+    a, b = store.add_event("a", "A"), store.add_event("b", "B")
+    store.add_claim(a, faro.causes, b, perspective=user)
+    assert store.known_claims() == [("a", "causes", "b", "user")]
+
+
 def test_adding_a_perspective_again_replaces_label_and_tradition():
     store = NKGStore.in_memory()
     doctor = store.add_perspective("doctor", "my doctor", tradition="medicine")

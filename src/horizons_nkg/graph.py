@@ -122,8 +122,8 @@ def _value(term: ox.NamedNode | ox.BlankNode | ox.Literal | ox.Triple | None):
 
 
 def _local(iri: str) -> str:
-    """``"urn:horizons:event:night-shifts"`` -> ``"night-shifts"``."""
-    return iri.rsplit(":", 1)[1]
+    """The last part of an IRI: ``"urn:horizons:event:night-shifts"`` -> ``"night-shifts"``."""
+    return re.split(r"[:/#]", iri)[-1]
 
 
 def _date(when: date | str) -> ox.Literal:
@@ -219,6 +219,15 @@ class NKGStore:
             "{ ?p nkg:holder ?a . ?a rdfs:label ?name } }"
         )
         return {_local(r["a"]): r["name"] for r in rows}
+
+    def known_claims(self) -> list[tuple[str, ...]]:
+        """Claims as (subject, relation, object, holder) ids, for reuse by extraction."""
+        rows = self.query(
+            "SELECT ?s ?p ?o ?a WHERE { GRAPH <urn:horizons:graph:claims> "
+            "{ ?c rdf:reifies <<( ?s ?p ?o )>> ; nkg:fromPerspective ?v } "
+            "GRAPH <urn:horizons:graph:perspectives> { ?v nkg:holder ?a } } ORDER BY ?a ?s ?o"
+        )
+        return [tuple(_local(r[k]) for k in "spoa") for r in rows]
 
     def unextracted(self, *, include_extracted: bool = False) -> list[dict]:
         """Utterances, other than the assistant's, that no extraction has used yet.

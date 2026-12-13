@@ -43,6 +43,10 @@ def _listing(ids: dict[str, str]) -> str:
     return ", ".join(f"{k} ({v})" for k, v in ids.items()) or "none"
 
 
+def _claims(claims: list[tuple[str, ...]]) -> str:
+    return "; ".join(f"{s} {r} {o} (held by {h})" for s, r, o, h in claims) or "none"
+
+
 class ExtractionError(Exception):
     """The model did not return a usable extraction, even after retries."""
 
@@ -113,6 +117,7 @@ class Extractor:
             speaker_name=speaker_name,
             events=_listing(self.store.known_events()),
             people=_listing(people),
+            claims=_claims(self.store.known_claims()),
             text=text,
         )
         messages = [{"role": "user", "content": prompt}]

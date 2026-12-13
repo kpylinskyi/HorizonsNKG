@@ -16,15 +16,24 @@ The speaker is {speaker_name} (id "{speaker}"). Record only what the message say
 - framings: metaphors the speaker uses ("I'm fighting it" borrows from "battle").
 
 "It", "this" and "that" usually mean an event already known or named earlier in the
-message: use its id. A date belongs to the event it describes: "it started in October
-2026" dates the event "it" refers to. To date a known event, list it again with the date.
+message: use its id. A date belongs to the event it describes. To date a known event,
+list it again with the date. A date or an opinion is never an event of its own.
 
 Reuse these ids when the message refers to something already known:
 Events: {events}
 People: {people}
+Claims: {claims}
 
 Use new short ids (lowercase, hyphens) for anything new. Leave a list empty if the
 message has nothing for it. Do not add causes, people or metaphors that are not in it.
+
+Two examples from another conversation:
+- With "knee-pain" known, "It started in March 2025" gives
+  {{"events": [{{"id": "knee-pain", "label": "knee pain", "date": "2025-03"}}]}}
+- With "rain causes late-match (held by coach)" known, "so the coach might have a point"
+  gives the same claim, now held by the speaker:
+  {{"claims": [{{"subject": "rain", "relation": "causes", "object": "late-match",
+  "holder": "{speaker}", "quote": "the coach might have a point"}}]}}
 
 Message:
 {text}
