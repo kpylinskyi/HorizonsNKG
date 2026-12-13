@@ -5,11 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
+import pyoxigraph as ox
 import typer
 from pydantic import ValidationError
 
 from horizons_nkg import __version__
 from horizons_nkg.config import ASSISTANT_NAME, ChatSettings, ConfigError, Settings, load_settings
+from horizons_nkg.extract import Extractor
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
@@ -192,12 +194,15 @@ def chat(
         raise _fail(f"Invalid --speaker: {e.errors()[0]['msg']}") from e
 
     store = _store(settings, graph, create=True)
+    client = LLMClient(settings.llm)
+    extractor = Extractor(store, client, retries=settings.extract.retries)
     session = Chat(
         store,
-        LLMClient(settings.llm),
+        client,
         speaker=settings.chat.speaker,
         speaker_name=settings.chat.speaker_name,
         history=settings.chat.history,
+        extractor=extractor if settings.extract.enabled else None,
     )
     earlier = store.conversation()
     if earlier:
@@ -224,4 +229,36 @@ def chat(
         except KeyboardInterrupt:
             typer.echo("\nStopped. Your message is saved without an answer.")
             continue
+        if session.last_outcome is not None:
+            typer.echo(f"  ({session.last_outcome.summary()})")
         typer.echo(f"{ASSISTANT_NAME}> {answer}")
+
+
+@app.command()
+def extract(graph: GraphOption = None, config_file: ConfigOption = None) -> None:
+    """Extract stored messages that have not been extracted yet, and report the rate."""
+    settings = _settings(config_file)
+    store = _store(settings, graph)
+    extractor = Extractor(store, LLMClient(settings.llm), retries=settings.extract.retries)
+    pending = store.unextracted()
+    if not pending:
+        typer.echo("Nothing to extract: every message has been extracted.")
+        return
+    first_try = done = 0
+    for i, u in enumerate(pending, start=1):
+        try:
+            outcome = extractor.process(
+                u["text"],
+                speaker=u["perspective"].rsplit(":", 1)[1],
+                speaker_name=u["speaker"],
+                utterance=ox.NamedNode(u["utterance"]),
+            )
+        except LLMError as e:
+            raise _fail(str(e)) from e
+        done += outcome.ok
+        first_try += outcome.ok and outcome.attempts == 1
+        typer.echo(f"[{i}/{len(pending)}] message {u['order']}: {outcome.summary()}")
+    typer.echo(
+        f"Extracted {done} of {len(pending)} messages ({done / len(pending):.0%}); "
+        f"{first_try} on the first try."
+    )

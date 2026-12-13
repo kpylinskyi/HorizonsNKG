@@ -121,6 +121,18 @@ def _value(term: ox.NamedNode | ox.BlankNode | ox.Literal | ox.Triple | None):
     return term.value
 
 
+def _local(iri: str) -> str:
+    """``"urn:horizons:event:night-shifts"`` -> ``"night-shifts"``."""
+    return iri.rsplit(":", 1)[1]
+
+
+def _date(when: date | str) -> ox.Literal:
+    """A date, or a year or year-month string, as the matching XSD literal."""
+    text = when.isoformat() if isinstance(when, date) else when
+    datatype = {4: xsd.gYear, 7: xsd.gYearMonth}.get(len(text), xsd.date)
+    return ox.Literal(text, datatype=datatype)
+
+
 def _timestamp(at: datetime | None) -> ox.Literal:
     """``at`` (default: now, UTC) as an ``xsd:dateTime`` literal."""
     return ox.Literal((at or datetime.now(UTC)).isoformat(), datatype=xsd.dateTime)
@@ -191,6 +203,56 @@ class NKGStore:
             "SELECT ?g (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } } GROUP BY ?g ORDER BY ?g"
         )
         return {row["g"]: row["n"] for row in counts}
+
+    def known_events(self) -> dict[str, str]:
+        """Event ids and labels, for reuse by extraction."""
+        rows = self.query(
+            "SELECT ?e ?label WHERE { GRAPH <urn:horizons:graph:events> "
+            "{ ?e a sem:Event ; rdfs:label ?label } }"
+        )
+        return {_local(r["e"]): r["label"] for r in rows}
+
+    def known_people(self) -> dict[str, str]:
+        """Holder ids and names of all perspectives, for reuse by extraction."""
+        rows = self.query(
+            "SELECT ?a ?name WHERE { GRAPH <urn:horizons:graph:perspectives> "
+            "{ ?p nkg:holder ?a . ?a rdfs:label ?name } }"
+        )
+        return {_local(r["a"]): r["name"] for r in rows}
+
+    def unextracted(self) -> list[dict]:
+        """Utterances, other than the assistant's, that no extraction has used yet."""
+        used = {
+            r["u"]
+            for r in self.query(
+                "SELECT ?u WHERE { GRAPH <urn:horizons:graph:provenance> { ?x prov:used ?u } }"
+            )
+        }
+        assistant = node("perspective", "assistant").value
+        return [
+            u
+            for u in self.run("conversation")
+            if u["perspective"] != assistant and u["utterance"] not in used
+        ]
+
+    def record_extraction(
+        self, utterance: ox.NamedNode, *, model: str, at: datetime | None = None
+    ) -> ox.NamedNode:
+        """Note that ``model`` extracted ``utterance``, so it is not extracted again."""
+        activity = ox.NamedNode(utterance.value.replace(":utterance:", ":extraction:"))
+        agent = node("model", model)
+        self._add(
+            GRAPHS["provenance"],
+            [
+                (activity, rdf.type, prov.Activity),
+                (activity, prov.used, utterance),
+                (activity, prov.wasAssociatedWith, agent),
+                (activity, prov.endedAtTime, _timestamp(at)),
+                (agent, rdf.type, prov.SoftwareAgent),
+                (agent, rdfs.label, ox.Literal(model)),
+            ],
+        )
+        return activity
 
     def holder_label(self, holder: str) -> str | None:
         """The stored name of ``holder``, if any."""
@@ -263,14 +325,22 @@ class NKGStore:
         )
         return utterance
 
-    def add_event(self, event_id: str, label: str, *, when: date | None = None) -> ox.NamedNode:
+    def add_community(self, name: str) -> ox.NamedNode:
+        """A group or field such as "neurology", usable as ``community`` of a perspective."""
+        community = node("community", name)
+        self._set(GRAPHS["perspectives"], community, rdfs.label, ox.Literal(name))
+        return community
+
+    def add_event(
+        self, event_id: str, label: str, *, when: date | str | None = None
+    ) -> ox.NamedNode:
+        """Add an event; ``when`` is a date or "YYYY", "YYYY-MM", "YYYY-MM-DD"."""
         event = node("event", event_id)
-        self._add(
-            GRAPHS["events"], [(event, rdf.type, sem.Event), (event, rdfs.label, ox.Literal(label))]
-        )
+        g = GRAPHS["events"]
+        self._add(g, [(event, rdf.type, sem.Event)])
+        self._set(g, event, rdfs.label, ox.Literal(label))
         if when is not None:
-            stamp = ox.Literal(when.isoformat(), datatype=xsd.date)
-            self._add(GRAPHS["events"], [(event, sem.hasBeginTimeStamp, stamp)])
+            self._set(g, event, sem.hasBeginTimeStamp, _date(when))
         return event
 
     def add_claim(
@@ -281,6 +351,8 @@ class NKGStore:
         *,
         perspective: ox.NamedNode,
         evidence: str | None = None,
+        reported_by: ox.NamedNode | None = None,
+        source: ox.NamedNode | None = None,
         at: datetime | None = None,
     ) -> ox.NamedNode:
         """Record that ``perspective`` holds the statement, without asserting it.
@@ -299,8 +371,12 @@ class NKGStore:
                     (claim, prov.generatedAtTime, _timestamp(at)),
                 ],
             )
-        if evidence:
-            self._add(GRAPHS["claims"], [(claim, nkg.evidentialBasis, ox.Literal(evidence))])
+        extra = [(claim, nkg.evidentialBasis, ox.Literal(evidence))] if evidence else []
+        if reported_by is not None:
+            extra.append((claim, nkg.reportedBy, reported_by))
+        if source is not None:
+            extra.append((claim, prov.wasDerivedFrom, source))
+        self._add(GRAPHS["claims"], extra)
         return claim
 
     def add_framing(

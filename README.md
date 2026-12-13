@@ -37,7 +37,8 @@ ollama pull qwen3:8b                  # with Ollama running
 uv sync                               # install dependencies
 cp config.example.toml config.toml    # optional: edit settings
 uv run horizons ping                  # check that the model answers
-uv run horizons chat --graph my-chat  # talk; the conversation is stored
+uv run horizons chat --graph my-chat  # talk; messages and their claims are stored
+uv run horizons extract -g my-chat    # extract older messages; prints the success rate
 ```
 
 `horizons config` shows the settings. `horizons graph list|stats|check|load|export`

@@ -17,7 +17,7 @@
     dcterms:description "Perspectives, narratives and metaphorical framings for Narrative Knowledge Graphs."@en ;
     dcterms:creator "Kyrylo Pylinskyi" ;
     dcterms:license <https://opensource.org/license/mit> ;
-    owl:versionInfo "0.2.0" ;
+    owl:versionInfo "0.3.0" ;
     vann:preferredNamespacePrefix "nkg" ;
     vann:preferredNamespaceUri "https://w3id.org/horizons-nkg/nkg#" ;
     rdfs:seeAlso <http://semanticweb.cs.vu.nl/2009/11/sem/>, <http://purl.org/faro/>, <http://www.w3.org/ns/prov#> .
@@ -57,6 +57,12 @@ nkg:fromPerspective
     a owl:ObjectProperty ;
     rdfs:label "from perspective"@en ;
     rdfs:comment "The perspective a claim, narrative, framing or utterance belongs to."@en ;
+    rdfs:range nkg:Perspective .
+
+nkg:reportedBy
+    a owl:ObjectProperty ;
+    rdfs:label "reported by"@en ;
+    rdfs:comment "The perspective that relayed a claim held by someone else, e.g. a patient reporting what their doctor said."@en ;
     rdfs:range nkg:Perspective .
 
 nkg:evidentialBasis

@@ -59,9 +59,12 @@ class LLMClient:
         messages: list[ChatCompletionMessageParam],
         *,
         temperature: float | None = None,
+        response_format: dict | None = None,
     ) -> str:
         """Send a conversation and return the text of the reply."""
-        extra = {} if temperature is None else {"temperature": temperature}
+        extra: dict = {} if temperature is None else {"temperature": temperature}
+        if response_format is not None:
+            extra["response_format"] = response_format
         try:
             response = self._client.chat.completions.create(
                 model=self.settings.model, messages=messages, **extra

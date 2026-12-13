@@ -7,6 +7,7 @@ from importlib.resources import files
 from openai.types.chat import ChatCompletionMessageParam
 
 from horizons_nkg.config import ASSISTANT, ASSISTANT_NAME
+from horizons_nkg.extract import Extractor, Outcome
 from horizons_nkg.graph import NKGStore
 from horizons_nkg.llm import LLMClient
 
@@ -23,12 +24,16 @@ class Chat:
         speaker: str,
         speaker_name: str | None = None,
         history: int = 20,
+        extractor: Extractor | None = None,
     ) -> None:
         self.store = store
         self.client = client
         self.history = history
+        self.extractor = extractor
+        self.last_outcome: Outcome | None = None
         if speaker == ASSISTANT:
             raise ValueError(f'"{ASSISTANT}" is reserved for the model; choose another id')
+        self.speaker_id = speaker
         self.speaker_name = speaker_name or store.holder_label(speaker) or speaker
         self.speaker = store.add_perspective(speaker, self.speaker_name)
         self.assistant = store.add_perspective(ASSISTANT, ASSISTANT_NAME)
@@ -55,12 +60,17 @@ class Chat:
         return messages
 
     def turn(self, text: str) -> str:
-        """Store ``text``, get the model's answer and store it too.
+        """Store ``text``, extract it if an extractor is set, then get and store the answer.
 
-        If the model fails, the message stays stored and the error is raised.
+        A failed extraction is kept in ``last_outcome``; if the model cannot answer, the
+        message stays stored and the error is raised.
         """
-        self.store.add_utterance(text, perspective=self.speaker)
+        utterance = self.store.add_utterance(text, perspective=self.speaker)
         self.store.flush()
+        if self.extractor is not None:
+            self.last_outcome = self.extractor.process(
+                text, speaker=self.speaker_id, speaker_name=self.speaker_name, utterance=utterance
+            )
         answer = self.client.chat(self.messages())
         self.store.add_utterance(answer, perspective=self.assistant)
         self.store.flush()
