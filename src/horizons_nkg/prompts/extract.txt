@@ -5,7 +5,10 @@ The speaker is {speaker_name} (id "{speaker}"). Record only what the message say
 - people: anyone the speaker quotes or mentions as having a view, with their role if given;
 - claims: links between two events, held by the speaker or by a person they quote.
   "My supervisor thinks it's the deadlines" is a claim held by the supervisor.
-  Every event a claim links, causes included ("deadlines"), must be listed in events;
+  Every event a claim links, causes included ("deadlines"), must be listed in events.
+  Direction matters: subject is the cause (or earlier event), object the effect (or
+  later one). "My coach says the rain made the match late" gives
+  {{"subject": "rain", "relation": "causes", "object": "late-match", "holder": "coach"}};
 - framings: metaphors the speaker uses ("I'm fighting it" borrows from "battle").
 
 Reuse these ids when the message refers to something already known:

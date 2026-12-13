@@ -36,9 +36,9 @@ class Person(BaseModel):
 class Claim(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    subject: str = Field(description="Id of an event.")
+    subject: str = Field(description="Id of the cause, or the earlier event.")
     relation: Literal["causes", "enables", "prevents", "before"]
-    object: str = Field(description="Id of an event.")
+    object: str = Field(description="Id of the effect, or the later event.")
     holder: str = Field(description="Id of who holds this view: the speaker or a person.")
     quote: str = Field(description="The words of the message this claim comes from.")
 

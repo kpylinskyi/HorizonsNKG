@@ -50,6 +50,10 @@ def test_request_asks_for_json_with_the_schema(extractor, fake_server):
     assert body["reasoning_effort"] == "none"
     assert body["max_tokens"] == 2048
     assert MESSAGE in body["messages"][0]["content"]
+    assert (
+        '"subject": "rain", "relation": "causes", "object": "late-match"'
+        in (body["messages"][0]["content"])
+    )
 
 
 def test_gold_message_becomes_claims_with_reported_holder(extractor, fake_server):
