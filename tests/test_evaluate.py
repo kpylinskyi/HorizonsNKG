@@ -55,6 +55,7 @@ def test_reversed_claim_is_named():
     assert "missed claim deadlines causes bad-sleep (supervisor): reversed" in notes(report)
     assert "extra claim: bad-sleep causes deadlines (supervisor)" in notes(report)
     assert str(report.total("claims")) == "9/10"
+    assert "Precision: events 100%, people 100%, claims 90%" in report.lines()
 
 
 def test_extras_are_counted_in_plural():
@@ -154,3 +155,9 @@ def test_every_gold_file_gives_full_marks_to_a_perfect_model(path):
     report = score(gold, [TurnExtraction.model_validate(perfect(m)) for m in gold.messages])
     assert all(report.total(c).found == report.total(c).total for c in CATEGORIES)
     assert report.lines()[-3:-1] == ["Extra: none", "Same event, several ids: none"]
+
+
+def test_precision_is_left_out_for_what_was_never_produced():
+    report = score(GOLD, [TurnExtraction() for _ in GOLD.messages])
+    assert report.precision("claims") is None
+    assert "Precision: " in report.lines()

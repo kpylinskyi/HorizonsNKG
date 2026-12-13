@@ -236,6 +236,12 @@ class Report:
             t.total += m.tallies[category].total
         return t
 
+    def precision(self, category: str) -> float | None:
+        """Share of what the extractor produced that the gold has; None if it produced nothing."""
+        found = self.total(category).found
+        made = found + sum(m.extra.get(SINGULAR[category], 0) for m in self.messages)
+        return found / made if made else None
+
     def lines(self) -> list[str]:
         out = []
         for i, m in enumerate(self.messages, 1):
@@ -245,6 +251,8 @@ class Report:
             out += [f"  {n}" for n in m.notes]
         totals = [f"{c} {self.total(c)}" for c in CATEGORIES if self.total(c).total]
         out.append("Total: " + ", ".join(totals))
+        shares = [(c, self.precision(c)) for c in ("events", "people", "claims")]
+        out.append("Precision: " + ", ".join(f"{c} {p:.0%}" for c, p in shares if p is not None))
         extra = defaultdict(int)
         for m in self.messages:
             for kind, n in m.extra.items():
