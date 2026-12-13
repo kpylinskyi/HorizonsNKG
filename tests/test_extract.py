@@ -95,6 +95,20 @@ def test_thinking_can_be_turned_on(fake_server):
     assert "reasoning_effort" not in last_request(fake_server)
 
 
+def test_known_people_keep_their_name_and_role(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    again = {"people": [{"id": "supervisor", "name": "the boss", "role": "someone with a point"}]}
+    fake_server.extractions = [json.dumps(again)]
+    u = extractor.store.add_utterance("x", perspective=node("perspective", "kyrylo"))
+    extractor.process("x", speaker="kyrylo", speaker_name="Kyrylo", utterance=u)
+    assert extractor.store.known_people()["supervisor"] == "my supervisor"
+    rows = extractor.store.query(
+        "SELECT ?label WHERE { GRAPH ?g { <urn:horizons:perspective:supervisor> "
+        "nkg:community/rdfs:label ?label } }"
+    )
+    assert rows == [{"label": "supervisor"}]
+
+
 def test_known_ids_are_offered_for_reuse(extractor, fake_server):
     extract_gold(extractor, fake_server)
     extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")

@@ -2,7 +2,8 @@ Extract the structure of one message from a conversation, as JSON.
 
 The speaker is {speaker_name} (id "{speaker}"). Record only what the message says:
 - events: things that happened or states someone is in ("started my thesis", "bad sleep");
-- people: anyone the speaker quotes or mentions as having a view, with their role if given;
+- people: anyone new the speaker quotes or mentions as having a view, with their role
+  if given. People listed below are already known: use their ids, do not list them;
 - claims: links between two events, held by the speaker or by a person they quote.
   "My supervisor thinks it's the deadlines" is a claim held by the supervisor.
   Every event a claim links, causes included ("deadlines"), must be listed in events.

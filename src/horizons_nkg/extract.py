@@ -136,8 +136,9 @@ class Extractor:
         store, me = self.store, node("perspective", speaker)
         for e in x.events:
             store.add_event(e.id, e.label, when=e.date)
+        known = store.known_people()
         for p in x.people:
-            if p.id != speaker:
+            if p.id != speaker and p.id not in known:
                 community = store.add_community(p.role) if p.role else None
                 store.add_perspective(p.id, p.name, community=community)
         for c in x.claims:
