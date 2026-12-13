@@ -114,3 +114,21 @@ def test_eval_command_replays_and_scores(use_fake_server):
     assert result.exit_code == 0, result.output
     assert "[6/6] noted:" in result.output
     assert "Total: events 10/10, dates 1/1, people 2/2, claims 10/10, framings 2/2" in result.output
+
+
+def test_eval_scores_a_prompt_variant(use_fake_server, isolated):
+    (isolated / "variant.txt").write_text("Extract: {text}")
+    use_fake_server.extractions = [json.dumps(perfect(m)) for m in GOLD.messages]
+    result = CliRunner().invoke(cli.app, ["eval", str(GOLD_FILE), "--prompt", "variant.txt"])
+    assert result.exit_code == 0, result.output
+    assert "with qwen3:8b, prompt variant.txt." in result.output
+    first = json.loads(use_fake_server.requests[0].content)["messages"][0]["content"]
+    assert first == "Extract: " + GOLD.messages[0].text
+
+
+def test_eval_refuses_a_broken_prompt_before_asking_the_model(use_fake_server, isolated):
+    (isolated / "variant.txt").write_text("Extract: {txt}")
+    result = CliRunner().invoke(cli.app, ["eval", str(GOLD_FILE), "--prompt", "variant.txt"])
+    assert result.exit_code == 1
+    assert "unknown placeholder {txt}" in result.output
+    assert use_fake_server.requests == []

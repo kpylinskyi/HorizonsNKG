@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from horizons_nkg import __version__
 from horizons_nkg.config import ASSISTANT_NAME, ChatSettings, ConfigError, Settings, load_settings
 from horizons_nkg.evaluate import Gold, replay, score
-from horizons_nkg.extract import Extractor
+from horizons_nkg.extract import Extractor, check_prompt
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
@@ -176,9 +176,10 @@ def graph_export(
         typer.echo(f"Wrote {output}.")
 
 
-def _extractor(store: NKGStore, client: LLMClient, settings: Settings) -> Extractor:
+def _extractor(store: NKGStore, client: LLMClient, settings: Settings, prompt=None) -> Extractor:
     x = settings.extract
-    return Extractor(store, client, retries=x.retries, think=x.think, max_tokens=x.max_tokens)
+    options = {"retries": x.retries, "think": x.think, "max_tokens": x.max_tokens}
+    return Extractor(store, client, prompt=prompt, **options)
 
 
 @app.command()
@@ -293,6 +294,7 @@ def extract(
 @app.command("eval")
 def evaluate(
     file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="A gold JSON file.")],
+    prompt: Annotated[Path | None, typer.Option(exists=True, help="A prompt file to try.")] = None,
     show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
     config_file: ConfigOption = None,
 ) -> None:
@@ -302,11 +304,23 @@ def evaluate(
         gold = Gold.load(file)
     except ValidationError as e:
         raise _fail(f"{file}: {e.errors()[0]['msg']}") from e
+    template = None
+    if prompt is not None:
+        try:
+            template = prompt.read_text(encoding="utf-8")
+            check_prompt(template)
+        except (OSError, ValueError) as e:
+            raise _fail(f"{prompt}: {e}") from e
     client, n = LLMClient(settings.llm), len(gold.messages)
-    typer.echo(f"Replaying {n} messages from {file.name} with {settings.llm.model}.")
+    using = f"prompt {prompt.name}" if prompt else "the built-in prompt"
+    typer.echo(f"Replaying {n} messages from {file.name} with {settings.llm.model}, {using}.")
     extractions = []
+
+    def make(store: NKGStore) -> Extractor:
+        return _extractor(store, client, settings, template)
+
     try:
-        for i, outcome in enumerate(replay(gold, lambda s: _extractor(s, client, settings)), 1):
+        for i, outcome in enumerate(replay(gold, make), 1):
             typer.echo(f"[{i}/{n}] {outcome.summary()}")
             if show and outcome.extraction is not None:
                 typer.echo(outcome.extraction.model_dump_json(indent=2, exclude_defaults=True))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import string
 from dataclasses import dataclass, field
 from importlib.resources import files
 
@@ -26,6 +27,7 @@ RELATIONS = {
     "prevents": faro.prevents,
     "before": faro.before,
 }
+FIELDS = {"speaker", "speaker_name", "events", "people", "claims", "text"}
 SINGULAR = {"events": "event", "people": "person", "claims": "claim", "framings": "framing"}
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
@@ -45,6 +47,21 @@ def _listing(ids: dict[str, str]) -> str:
 
 def _claims(claims: list[tuple[str, ...]]) -> str:
     return "; ".join(f"{s} {r} {o} (held by {h})" for s, r, o, h in claims) or "none"
+
+
+def check_prompt(template: str) -> None:
+    """Raise ``ValueError`` if a prompt template would not fill in."""
+    hint = "write a literal brace as {{ or }}"
+    try:
+        names = {n for _, n, _, _ in string.Formatter().parse(template) if n is not None}
+    except ValueError as e:
+        raise ValueError(f"{e}; {hint}") from e
+    if unknown := sorted(names - FIELDS):
+        known = ", ".join(f"{{{n}}}" for n in sorted(FIELDS))
+        listed = ", ".join(f"{{{n}}}" for n in unknown)
+        raise ValueError(f"unknown placeholder {listed}; use {known}, and {hint}")
+    if "text" not in names:
+        raise ValueError("no {text} placeholder for the message")
 
 
 class ExtractionError(Exception):
@@ -78,10 +95,12 @@ class Extractor:
         retries: int = 2,
         think: bool = False,
         max_tokens: int = 2048,
+        prompt: str | None = None,
     ) -> None:
         self.store = store
         self.client = client
         self.retries = retries
+        self.prompt = PROMPT.read_text(encoding="utf-8") if prompt is None else prompt
         self.options = {
             "temperature": 0,
             "response_format": RESPONSE_FORMAT,
@@ -112,7 +131,7 @@ class Extractor:
     def extract(self, text: str, *, speaker: str, speaker_name: str) -> tuple[TurnExtraction, int]:
         """Ask the model, retrying with the reason when its answer is unusable."""
         people = {k: v for k, v in self.store.known_people().items() if k != ASSISTANT}
-        prompt = PROMPT.read_text(encoding="utf-8").format(
+        prompt = self.prompt.format(
             speaker=speaker,
             speaker_name=speaker_name,
             events=_listing(self.store.known_events()),

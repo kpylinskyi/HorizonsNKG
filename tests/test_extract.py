@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from horizons_nkg.config import LLMSettings
-from horizons_nkg.extract import ExtractionError, Extractor
+from horizons_nkg.extract import PROMPT, ExtractionError, Extractor, check_prompt
 from horizons_nkg.graph import NKGStore, node
 from horizons_nkg.llm import LLMClient
 from horizons_nkg.loop import Chat
@@ -252,3 +252,29 @@ def test_failed_extraction_does_not_stop_the_answer(fake_server):
     assert chat.turn(MESSAGE) == "ready"
     assert not chat.last_outcome.ok
     assert len(store.unextracted()) == 1
+
+
+def test_a_prompt_variant_replaces_the_built_in_one(fake_server):
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    Extractor(store, client, prompt="Message: {text}").extract("hi", speaker="k", speaker_name="K")
+    assert last_request(fake_server)["messages"][0]["content"] == "Message: hi"
+
+
+def test_built_in_prompt_fills_in():
+    check_prompt(PROMPT.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("template", "reason"),
+    [
+        ("{text} {mood}", "unknown placeholder {mood}"),
+        ('{"id": 1} {text}', 'unknown placeholder {"id"}'),
+        ("{text} }", "Single '}'"),
+        ("Extract it.", "no {text} placeholder"),
+    ],
+)
+def test_broken_prompts_are_explained(template, reason):
+    with pytest.raises(ValueError, match="literal brace|no {text}") as e:
+        check_prompt(template)
+    assert reason in str(e.value)
