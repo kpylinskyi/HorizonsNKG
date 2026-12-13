@@ -61,6 +61,15 @@ class TurnExtraction(BaseModel):
     claims: list[Claim] = Field(default_factory=list)
     framings: list[Framing] = Field(default_factory=list)
 
+    def add_missing_events(self, known: set[str]) -> list[str]:
+        """Add events that claims or framings name but the model did not list."""
+        listed = known | {e.id for e in self.events}
+        named = [i for c in self.claims for i in (c.subject, c.object)]
+        named += [f.target for f in self.framings if f.target]
+        missing = list(dict.fromkeys(i for i in named if i not in listed))
+        self.events += [Event(id=i, label=i.replace("-", " ")) for i in missing]
+        return missing
+
     def problems(self, *, speaker: str, events: set[str], people: set[str]) -> list[str]:
         """References to ids that are neither in this extraction nor already known."""
         event_ids = events | {e.id for e in self.events}
