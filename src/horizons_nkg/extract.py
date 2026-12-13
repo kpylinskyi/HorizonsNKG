@@ -134,8 +134,10 @@ class Extractor:
     def write(self, x: TurnExtraction, *, speaker: str, utterance: ox.NamedNode) -> dict[str, int]:
         """Store an extraction; claims of quoted people are marked as reported by the speaker."""
         store, me = self.store, node("perspective", speaker)
+        known_events = store.known_events()
         for e in x.events:
-            store.add_event(e.id, e.label, when=e.date)
+            label = known_events.get(e.id, e.label)  # a known event keeps its label
+            store.add_event(e.id, label, when=e.date)
         known = store.known_people()
         for p in x.people:
             if p.id != speaker and p.id not in known:

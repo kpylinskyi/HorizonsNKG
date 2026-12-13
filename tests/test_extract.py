@@ -109,6 +109,29 @@ def test_known_people_keep_their_name_and_role(extractor, fake_server):
     assert rows == [{"label": "supervisor"}]
 
 
+def test_known_event_gets_a_date_but_keeps_its_label(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    again = {"events": [{"id": "bad-sleep", "label": "sleeping badly", "date": "2026-10"}]}
+    fake_server.extractions = [json.dumps(again)]
+    u = extractor.store.add_utterance(
+        "It started in October 2026.", perspective=node("perspective", "kyrylo")
+    )
+    extractor.process(
+        "It started in October 2026.", speaker="kyrylo", speaker_name="Kyrylo", utterance=u
+    )
+    event = {e["label"]: e["date"] for e in extractor.store.run("events")}
+    assert event["bad sleep"] == "2026-10"
+    assert "sleeping badly" not in event
+
+
+def test_prompt_covers_changes_of_mind_order_and_reference(extractor, fake_server):
+    extractor.extract("x", speaker="kyrylo", speaker_name="Kyrylo")
+    prompt = last_request(fake_server)["messages"][0]["content"]
+    assert "the claim is held by the speaker" in prompt
+    assert 'use "before"' in prompt
+    assert "To date a known event" in prompt
+
+
 def test_known_ids_are_offered_for_reuse(extractor, fake_server):
     extract_gold(extractor, fake_server)
     extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")
