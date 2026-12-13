@@ -146,7 +146,7 @@ def test_prompt_needs_the_llm_method(use_fake_server, isolated):
     args = ["eval", str(GOLD_FILE), "--method", "rules", "--prompt", "variant.txt"]
     result = CliRunner().invoke(cli.app, args)
     assert result.exit_code == 1
-    assert "--prompt applies only to the llm method" in result.output
+    assert "--prompt applies only to the llm and hybrid methods" in result.output
 
 
 @pytest.mark.parametrize("path", sorted(GOLD_FILE.parent.glob("*.json")), ids=lambda p: p.stem)
@@ -161,3 +161,9 @@ def test_precision_is_left_out_for_what_was_never_produced():
     report = score(GOLD, [TurnExtraction() for _ in GOLD.messages])
     assert report.precision("claims") is None
     assert "Precision: " in report.lines()
+
+
+def test_claims_option_needs_the_hybrid_method(use_fake_server):
+    result = CliRunner().invoke(cli.app, ["eval", str(GOLD_FILE), "--claims", "rules"])
+    assert result.exit_code == 1
+    assert "--claims applies only to the hybrid method" in result.output

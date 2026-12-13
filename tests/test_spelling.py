@@ -39,4 +39,4 @@ def test_spelling_needs_the_rules_method(use_fake_server):
     args = ["extract", "--method", "llm", "--spelling"]
     result = CliRunner().invoke(cli.app, args)
     assert result.exit_code == 1
-    assert "--spelling applies only to the rules method" in result.output
+    assert "--spelling applies only to the rules and hybrid methods" in result.output

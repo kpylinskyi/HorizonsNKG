@@ -85,8 +85,10 @@ class ExtractSettings(BaseModel):
 
     enabled: bool = True
     """Extract each chat message before answering."""
-    method: Literal["llm", "rules"] = "llm"
-    """With the model, or with spaCy's parser and rules (needs the ``rules`` extra)."""
+    method: Literal["llm", "rules", "hybrid"] = "llm"
+    """The model, spaCy's parser and rules, or both (rules and hybrid need the ``rules`` extra)."""
+    claims: Literal["rules", "confirmed", "both"] = "both"
+    """Hybrid: the rules' claims, the model's claims with a linking word, or both."""
     spacy_model: str = "en_core_web_trf"
     """The spaCy model the rules use."""
     spelling: bool = False

@@ -8,6 +8,7 @@ import pytest
 from horizons_nkg.evaluate import Gold, replay, score
 from horizons_nkg.graph import NKGStore
 from horizons_nkg.rules import RuleExtractor, RulesUnavailable, _date, _same
+from horizons_nkg.schemas import Claim
 
 MODEL = "en_core_web_trf"
 GOLD = Gold.load(Path(__file__).parents[1] / "eval" / "gold" / "thesis-sleep.json")
@@ -105,3 +106,19 @@ def test_a_corrector_runs_before_the_parse():
         "I was tired, hovewer I worked.", speaker="kyrylo", speaker_name="K", utterance=u
     )
     assert all("hovewer" not in e.label for e in outcome.extraction.events)
+
+
+@needs_model
+def test_hybrid_confirms_a_model_claim_by_its_linking_word(fake_server):
+    from horizons_nkg.config import LLMSettings
+    from horizons_nkg.extract import LLMExtractor
+    from horizons_nkg.hybrid import HybridExtractor
+    from horizons_nkg.llm import LLMClient
+
+    store = NKGStore.in_memory()
+    llm = LLMExtractor(store, LLMClient(LLMSettings(), client=fake_server.client()))
+    x = HybridExtractor(llm, RuleExtractor(store, model=MODEL), claims="confirmed")
+    check = x.confirmed("I was tired. I slept badly because of the noise.")
+    claim = {"subject": "a", "relation": "causes", "object": "b", "holder": "k", "quote": ""}
+    assert check(Claim(**claim | {"quote": "slept badly because of the noise"}))
+    assert not check(Claim(**claim | {"quote": "I was tired"}))
