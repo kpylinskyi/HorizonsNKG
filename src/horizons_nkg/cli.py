@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from horizons_nkg import __version__
 from horizons_nkg.config import ASSISTANT_NAME, ChatSettings, ConfigError, Settings, load_settings
+from horizons_nkg.evaluate import Gold, replay, score
 from horizons_nkg.extract import Extractor
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
@@ -287,3 +288,32 @@ def extract(
             f"Extracted {done} of {tried} messages ({done / tried:.0%}); "
             f"{first_try} on the first try." + (" Dry run: nothing was written." if dry_run else "")
         )
+
+
+@app.command("eval")
+def evaluate(
+    file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="A gold JSON file.")],
+    show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
+    config_file: ConfigOption = None,
+) -> None:
+    """Replay a gold conversation into an empty graph and score the extraction."""
+    settings = _settings(config_file)
+    try:
+        gold = Gold.load(file)
+    except ValidationError as e:
+        raise _fail(f"{file}: {e.errors()[0]['msg']}") from e
+    client, n = LLMClient(settings.llm), len(gold.messages)
+    typer.echo(f"Replaying {n} messages from {file.name} with {settings.llm.model}.")
+    extractions = []
+    try:
+        for i, outcome in enumerate(replay(gold, lambda s: _extractor(s, client, settings)), 1):
+            typer.echo(f"[{i}/{n}] {outcome.summary()}")
+            if show and outcome.extraction is not None:
+                typer.echo(outcome.extraction.model_dump_json(indent=2, exclude_defaults=True))
+            extractions.append(outcome.extraction)
+    except LLMError as e:
+        raise _fail(str(e)) from e
+    except KeyboardInterrupt:
+        raise _fail("Stopped before the end; nothing was scored.") from None
+    for line in score(gold, extractions).lines():
+        typer.echo(line)

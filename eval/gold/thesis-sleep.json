@@ -1,0 +1,68 @@
+{
+  "about": "Six messages from a test chat about sleep during a thesis, annotated by hand.",
+  "speaker": "kyrylo",
+  "speaker_name": "Kyrylo",
+  "events": {
+    "thesis-start": ["thesis"],
+    "bad-sleep": ["bad sleep", "sleep badly", "sleeping badly", "poor sleep", "insomnia"],
+    "deadlines": ["deadline"],
+    "screen-at-night": ["screen"],
+    "night-runs": ["night run", "gpu", "experiment"],
+    "caffeine-after-4pm": ["caffeine"],
+    "late-nights": ["late", "staying up"],
+    "stopped-coffee": ["stop", "cut", "quit"],
+    "better-sleep": ["better", "improv"]
+  },
+  "people": {
+    "supervisor": ["supervisor"],
+    "ola": ["ola"]
+  },
+  "messages": [
+    {
+      "text": "Since I started my thesis I sleep badly. My supervisor thinks it's the deadlines, I think it's the screen at night.",
+      "events": [{"id": "thesis-start"}, {"id": "bad-sleep"}, {"id": "deadlines"}, {"id": "screen-at-night"}],
+      "people": [{"id": "supervisor", "role": "supervisor"}],
+      "claims": [
+        {"subject": "thesis-start", "relation": "before", "object": "bad-sleep", "holder": "kyrylo"},
+        {"subject": "deadlines", "relation": "causes", "object": "bad-sleep", "holder": "supervisor"},
+        {"subject": "screen-at-night", "relation": "causes", "object": "bad-sleep", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "It started in October 2026, when I moved my experiments to night runs on the GPU.",
+      "events": [{"id": "bad-sleep", "date": "2026-10"}, {"id": "night-runs"}],
+      "claims": [
+        {"subject": "night-runs", "relation": "causes", "object": "bad-sleep", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "Some nights it feels like I'm fighting my own brain to switch off.",
+      "framings": [{"source": ["battle", "war", "fight", "combat", "struggle"], "target": "bad-sleep"}]
+    },
+    {
+      "text": "My friend Ola, a sleep researcher, says caffeine after 4 pm is the real reason.",
+      "events": [{"id": "caffeine-after-4pm"}],
+      "people": [{"id": "ola", "role": "sleep researcher"}],
+      "claims": [
+        {"subject": "caffeine-after-4pm", "relation": "causes", "object": "bad-sleep", "holder": "ola"}
+      ]
+    },
+    {
+      "text": "Maybe my supervisor is right after all: the deadlines keep me up late, and then I end up on the screen.",
+      "events": [{"id": "late-nights"}],
+      "claims": [
+        {"subject": "deadlines", "relation": "causes", "object": "bad-sleep", "holder": "kyrylo"},
+        {"subject": "deadlines", "relation": "causes", "object": "late-nights", "holder": "kyrylo"},
+        {"subject": "late-nights", "relation": "before", "object": "screen-at-night", "holder": "kyrylo"}
+      ]
+    },
+    {
+      "text": "Last week I stopped coffee after lunch and slept better, so Ola might have a point.",
+      "events": [{"id": "stopped-coffee"}, {"id": "better-sleep"}],
+      "claims": [
+        {"subject": "stopped-coffee", "relation": "causes", "object": "better-sleep", "holder": "kyrylo"},
+        {"subject": "caffeine-after-4pm", "relation": "causes", "object": "bad-sleep", "holder": "kyrylo"}
+      ]
+    }
+  ]
+}

@@ -4,16 +4,8 @@ import pytest
 from typer.testing import CliRunner
 
 from horizons_nkg import __version__, cli
-from horizons_nkg.llm import LLMClient
 
 runner = CliRunner()
-
-
-@pytest.fixture
-def use_fake_server(fake_server, monkeypatch):
-    """Make the CLI talk to the in-memory server instead of a real one."""
-    monkeypatch.setattr(cli, "LLMClient", lambda s: LLMClient(s, client=fake_server.client()))
-    return fake_server
 
 
 def test_version():

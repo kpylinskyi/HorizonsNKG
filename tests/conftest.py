@@ -11,7 +11,9 @@ import pyoxigraph as ox
 import pytest
 from openai import OpenAI
 
+from horizons_nkg import cli
 from horizons_nkg.graph import Episode, NKGStore, faro
+from horizons_nkg.llm import LLMClient
 
 
 class FakeServer:
@@ -71,6 +73,13 @@ class FakeServer:
 @pytest.fixture
 def fake_server() -> FakeServer:
     return FakeServer()
+
+
+@pytest.fixture
+def use_fake_server(fake_server, monkeypatch):
+    """Make the CLI talk to the in-memory server instead of a real one."""
+    monkeypatch.setattr(cli, "LLMClient", lambda s: LLMClient(s, client=fake_server.client()))
+    return fake_server
 
 
 @pytest.fixture(autouse=True)

@@ -39,6 +39,7 @@ cp config.example.toml config.toml    # optional: edit settings
 uv run horizons ping                  # check that the model answers
 uv run horizons chat --graph my-chat  # talk; messages and their claims are stored
 uv run horizons extract -g my-chat    # extract older messages; prints the success rate
+uv run horizons eval eval/gold/thesis-sleep.json  # score extraction against a gold chat
 ```
 
 `horizons config` shows the settings. `horizons graph list|stats|check|load|export`
@@ -76,6 +77,7 @@ HorizonsNKG/
 │       ├── llm.py             # model client
 │       ├── schemas.py         # Pydantic models for extraction and checks
 │       ├── extract.py         # turn -> TurnExtraction
+│       ├── evaluate.py        # score extraction against gold answers
 │       ├── graph.py           # write RDF 1.2 to pyoxigraph, versions, checks
 │       ├── context.py         # SPARQL templates -> context block
 │       ├── loop.py            # one turn of the Human-LLM-NKG loop
@@ -89,8 +91,7 @@ HorizonsNKG/
 │   └── fixtures/              # small TriG graphs and recorded LLM replies
 └── eval/
     ├── personas/              # scripted conversations
-    ├── gold/                  # hand-annotated expected graphs (TriG)
-    └── run_eval.py
+    └── gold/                  # hand-annotated chats: what extraction should find
 ```
 
 Installed as `horizons-nkg`, imported as `horizons_nkg`, run as `horizons`.
