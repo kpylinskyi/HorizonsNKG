@@ -16,6 +16,7 @@ from horizons_nkg.extract import Extractor, LLMExtractor, check_prompt
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
+from horizons_nkg.rules import RuleExtractor, RulesUnavailable
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 graph_app = typer.Typer(no_args_is_help=True, help="Inspect, load and export the graph.")
@@ -28,6 +29,10 @@ ConfigOption = Annotated[
 GraphOption = Annotated[
     str | None,
     typer.Option("--graph", "-g", help="Graph name (default: [store] graph in config)."),
+]
+MethodOption = Annotated[
+    str | None,
+    typer.Option("--method", "-m", help='"llm" or "rules" (default: [extract] method).'),
 ]
 
 
@@ -72,6 +77,8 @@ def config(config_file: ConfigOption = None) -> None:
     typer.echo(f"Graph:     {settings.store.graph}")
     chat = settings.chat
     typer.echo(f"Speaker:   {chat.speaker} ({chat.speaker_name or 'name from graph'})")
+    off = "" if settings.extract.enabled else " (off in chat)"
+    typer.echo(f"Extractor: {_extractor_name(settings)}{off}")
 
 
 @app.command()
@@ -176,8 +183,29 @@ def graph_export(
         typer.echo(f"Wrote {output}.")
 
 
+def _method(settings: Settings, method: str | None) -> None:
+    """Apply a --method option to the settings."""
+    if method is None:
+        return
+    data = settings.extract.model_dump() | {"method": method}
+    try:
+        settings.extract = settings.extract.model_validate(data)
+    except ValidationError as e:
+        raise _fail(f"Invalid --method: {e.errors()[0]['msg']}") from e
+
+
+def _extractor_name(settings: Settings) -> str:
+    x = settings.extract
+    return f"rules ({x.spacy_model})" if x.method == "rules" else settings.llm.model
+
+
 def _extractor(store: NKGStore, client: LLMClient, settings: Settings, prompt=None) -> Extractor:
     x = settings.extract
+    if x.method == "rules":
+        try:
+            return RuleExtractor(store, model=x.spacy_model)
+        except RulesUnavailable as e:
+            raise _fail(str(e)) from e
     options = {"retries": x.retries, "think": x.think, "max_tokens": x.max_tokens}
     return LLMExtractor(store, client, prompt=prompt, **options)
 
@@ -202,14 +230,14 @@ def chat(
 
     store = _store(settings, graph, create=True)
     client = LLMClient(settings.llm)
-    extractor = _extractor(store, client, settings)
+    extractor = _extractor(store, client, settings) if settings.extract.enabled else None
     session = Chat(
         store,
         client,
         speaker=settings.chat.speaker,
         speaker_name=settings.chat.speaker_name,
         history=settings.chat.history,
-        extractor=extractor if settings.extract.enabled else None,
+        extractor=extractor,
     )
     earlier = store.conversation()
     if earlier:
@@ -251,12 +279,14 @@ def extract(
     all_: Annotated[
         bool, typer.Option("--all", help="Include extracted messages (needs --dry-run).")
     ] = False,
+    method: MethodOption = None,
     config_file: ConfigOption = None,
 ) -> None:
     """Extract stored messages that have not been extracted yet, and report the rate."""
     if all_ and not dry_run:
         raise _fail("--all would extract messages a second time; use it with --dry-run.")
     settings = _settings(config_file)
+    _method(settings, method)
     store = _store(settings, graph)
     extractor = _extractor(store, LLMClient(settings.llm), settings)
     pending = store.unextracted(include_extracted=all_)
@@ -296,10 +326,14 @@ def evaluate(
     file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="A gold JSON file.")],
     prompt: Annotated[Path | None, typer.Option(exists=True, help="A prompt file to try.")] = None,
     show: Annotated[bool, typer.Option("--show", help="Print what the model extracted.")] = False,
+    method: MethodOption = None,
     config_file: ConfigOption = None,
 ) -> None:
     """Replay a gold conversation into an empty graph and score the extraction."""
     settings = _settings(config_file)
+    _method(settings, method)
+    if prompt is not None and settings.extract.method != "llm":
+        raise _fail("--prompt applies only to the llm method.")
     try:
         gold = Gold.load(file)
     except ValidationError as e:
@@ -312,8 +346,10 @@ def evaluate(
         except (OSError, ValueError) as e:
             raise _fail(f"{prompt}: {e}") from e
     client, n = LLMClient(settings.llm), len(gold.messages)
-    using = f"prompt {prompt.name}" if prompt else "the built-in prompt"
-    typer.echo(f"Replaying {n} messages from {file.name} with {settings.llm.model}, {using}.")
+    who = _extractor_name(settings)
+    if settings.extract.method == "llm":
+        who += f", prompt {prompt.name}" if prompt else ", the built-in prompt"
+    typer.echo(f"Replaying {n} messages from {file.name} with {who}.")
     extractions = []
 
     def make(store: NKGStore) -> Extractor:

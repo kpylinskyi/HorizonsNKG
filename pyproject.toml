@@ -20,6 +20,9 @@ dependencies = [
     "typer>=0.15",
 ]
 
+[project.optional-dependencies]
+rules = ["spacy>=3.8.7", "en-core-web-trf>=3.8", "torch>=2.4"]
+
 [project.urls]
 Repository = "https://github.com/kpylinskyi/HorizonsNKG"
 
@@ -31,6 +34,15 @@ dev = [
     "pytest>=8",
     "ruff>=0.9",
 ]
+
+[tool.uv.sources]
+en-core-web-trf = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl" }
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

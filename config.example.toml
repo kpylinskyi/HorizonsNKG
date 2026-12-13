@@ -31,6 +31,12 @@ history = 20
 # Extract claims, people and metaphors from each chat message before answering.
 enabled = true
 
+# How: "llm" asks the model; "rules" uses spaCy's parser (needs `uv sync --extra rules`).
+method = "llm"
+
+# The spaCy model for the rules method.
+spacy_model = "en_core_web_trf"
+
 # How often to ask again when the model's JSON is unusable.
 retries = 2
 

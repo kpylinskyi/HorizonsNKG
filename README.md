@@ -42,6 +42,14 @@ uv run horizons extract -g my-chat    # extract older messages; prints the succe
 uv run horizons eval eval/gold/thesis-sleep.json  # score extraction against a gold chat
 ```
 
+Extraction without the LLM, by spaCy's parser and rules, is optional. It needs PyTorch
+and a transformer model (about 2 GB):
+
+```sh
+uv sync --extra rules
+uv run horizons eval eval/gold/thesis-sleep.json --method rules
+```
+
 `horizons config` shows the settings. `horizons graph list|stats|check|load|export`
 work on one graph, chosen with `--graph NAME` (default: `default`). For llama.cpp,
 set `base_url = "http://localhost:8080/v1"`.
@@ -77,6 +85,7 @@ HorizonsNKG/
 │       ├── llm.py             # model client
 │       ├── schemas.py         # Pydantic models for extraction and checks
 │       ├── extract.py         # turn -> TurnExtraction
+│       ├── rules.py           # turn -> TurnExtraction by parser and rules, no LLM
 │       ├── evaluate.py        # score extraction against gold answers
 │       ├── graph.py           # write RDF 1.2 to pyoxigraph, versions, checks
 │       ├── context.py         # SPARQL templates -> context block

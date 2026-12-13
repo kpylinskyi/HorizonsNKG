@@ -12,7 +12,7 @@ import re
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -85,6 +85,10 @@ class ExtractSettings(BaseModel):
 
     enabled: bool = True
     """Extract each chat message before answering."""
+    method: Literal["llm", "rules"] = "llm"
+    """With the model, or with spaCy's parser and rules (needs the ``rules`` extra)."""
+    spacy_model: str = "en_core_web_trf"
+    """The spaCy model the rules use."""
     retries: int = Field(default=2, ge=0)
     """How often to ask again when the model's JSON is unusable."""
     think: bool = False

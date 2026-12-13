@@ -132,3 +132,17 @@ def test_eval_refuses_a_broken_prompt_before_asking_the_model(use_fake_server, i
     assert result.exit_code == 1
     assert "unknown placeholder {txt}" in result.output
     assert use_fake_server.requests == []
+
+
+def test_unknown_method_is_refused(use_fake_server):
+    result = CliRunner().invoke(cli.app, ["eval", str(GOLD_FILE), "--method", "magic"])
+    assert result.exit_code == 1
+    assert "Invalid --method" in result.output
+
+
+def test_prompt_needs_the_llm_method(use_fake_server, isolated):
+    (isolated / "variant.txt").write_text("Extract: {text}")
+    args = ["eval", str(GOLD_FILE), "--method", "rules", "--prompt", "variant.txt"]
+    result = CliRunner().invoke(cli.app, args)
+    assert result.exit_code == 1
+    assert "--prompt applies only to the llm method" in result.output
