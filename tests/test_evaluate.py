@@ -57,6 +57,13 @@ def test_reversed_claim_is_named():
     assert str(report.total("claims")) == "9/10"
 
 
+def test_extras_are_counted_in_plural():
+    xs = answers()
+    for c in xs[0].claims[1:]:
+        c.subject, c.object = c.object, c.subject
+    assert "Extra: 2 claims" in score(GOLD, xs).lines()
+
+
 def test_other_ids_are_matched_by_keywords_and_duplicates_shown():
     xs = answers()
     xs[4].events.append(Event(id="screen-time", label="end up on the screen"))
@@ -80,6 +87,8 @@ def test_lost_negation_is_not_the_gold_event():
     xs[5].claims[0].subject = "coffee-after-lunch"
     report = score(GOLD, xs)
     assert "extra event: coffee-after-lunch" in notes(report)
+    assert "extra claim: coffee-after-lunch? causes better-sleep (kyrylo)" in notes(report)
+    assert "Extra: 1 event, 1 claim" in report.lines()
     assert "missed claim stopped-coffee causes better-sleep (kyrylo): missing" in notes(report)
 
 

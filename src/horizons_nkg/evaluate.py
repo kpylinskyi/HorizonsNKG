@@ -14,11 +14,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from horizons_nkg.extract import Extractor, Outcome
+from horizons_nkg.extract import SINGULAR, Extractor, Outcome
 from horizons_nkg.graph import NKGStore
 from horizons_nkg.schemas import Claim, TurnExtraction
 
-Key = tuple[str | None, str, str | None, str | None]
+Key = tuple[str, str, str, str]
 
 
 class _Strict(BaseModel):
@@ -110,8 +110,10 @@ class Aligner:
         return self.people[model_id]
 
     def claim(self, c: Claim, prefer: Collection[str]) -> Key:
-        s, o = self.event(c.subject, prefer=prefer), self.event(c.object, prefer=prefer)
-        return (s, c.relation, o, self.person(c.holder))
+        """Gold ids where they match; the model's own id with a "?" where not."""
+        s = self.event(c.subject, prefer=prefer) or f"{c.subject}?"
+        o = self.event(c.object, prefer=prefer) or f"{c.object}?"
+        return (s, c.relation, o, self.person(c.holder) or f"{c.holder}?")
 
 
 @dataclass
@@ -128,6 +130,7 @@ class Tally:
 
 
 CATEGORIES = ("events", "dates", "people", "claims", "framings")
+PLURAL = {one: many for many, one in SINGULAR.items()}
 
 
 @dataclass
@@ -148,7 +151,7 @@ class MessageScore:
 
 
 def _show(k: Key) -> str:
-    s, r, o, h = (x or "?" for x in k)
+    s, r, o, h = k
     return f"{s} {r} {o} ({h})"
 
 
@@ -246,7 +249,8 @@ class Report:
         for m in self.messages:
             for kind, n in m.extra.items():
                 extra[kind] += n
-        out.append("Extra: " + (", ".join(f"{n} {k}" for k, n in extra.items()) or "none"))
+        extras = [f"{n} {k if n == 1 else PLURAL[k]}" for k, n in extra.items()]
+        out.append("Extra: " + (", ".join(extras) or "none"))
         dups = [f"{g} ({', '.join(ids)})" for g, ids in self.duplicates.items()]
         out.append("Same event, several ids: " + ("; ".join(dups) or "none"))
         failed = sum(m.failed for m in self.messages)
