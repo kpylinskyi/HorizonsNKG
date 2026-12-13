@@ -205,7 +205,8 @@ def test_extract_command_catches_up_and_reports_the_rate(config_file, use_fake_s
     assert "[2/2] message 3: extraction failed" in result.output
     assert "Extracted 1 of 2 messages (50%); 1 on the first try." in result.output
 
-    use_fake_server.extractions = ["{}"]
-    result = runner.invoke(cli.app, ["extract"])
+    use_fake_server.extractions = ['{"events": [{"id": "two", "label": "two"}]}']
+    result = runner.invoke(cli.app, ["extract", "--show"])
     assert "Extracted 1 of 1 messages (100%)" in result.output
+    assert '"label": "two"' in result.output
     assert "Nothing to extract" in runner.invoke(cli.app, ["extract"]).output

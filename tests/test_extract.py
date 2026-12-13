@@ -47,6 +47,8 @@ def test_request_asks_for_json_with_the_schema(extractor, fake_server):
     body = last_request(fake_server)
     assert body["response_format"]["type"] == "json_schema"
     assert body["temperature"] == 0
+    assert body["reasoning_effort"] == "none"
+    assert body["max_tokens"] == 2048
     assert MESSAGE in body["messages"][0]["content"]
 
 
@@ -82,6 +84,13 @@ def test_extracted_message_is_not_pending(extractor, fake_server):
     assert extractor.store.unextracted() == []
 
 
+def test_thinking_can_be_turned_on(fake_server):
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    Extractor(store, client, think=True).extract("x", speaker="kyrylo", speaker_name="K")
+    assert "reasoning_effort" not in last_request(fake_server)
+
+
 def test_known_ids_are_offered_for_reuse(extractor, fake_server):
     extract_gold(extractor, fake_server)
     extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")
@@ -98,24 +107,22 @@ def test_unusable_json_is_retried_with_the_reason(extractor, fake_server):
     assert "not valid JSON" in last_request(fake_server)["messages"][-1]["content"]
 
 
-def test_unknown_reference_is_retried(extractor, fake_server):
-    bad = json.dumps(
-        {
-            "claims": [
-                {
-                    "subject": "x",
-                    "relation": "causes",
-                    "object": "y",
-                    "holder": "kyrylo",
-                    "quote": "x",
-                }
-            ]
-        }
-    )
-    fake_server.extractions = [bad, GOLD]
+def test_events_named_only_in_claims_are_added(extractor):
+    data = json.loads(GOLD)
+    data["events"] = [e for e in data["events"] if e["id"] != "deadlines"]
+    x = extractor.parse(json.dumps(data), speaker="kyrylo")
+    assert {"id": "deadlines", "label": "deadlines", "date": None} in [
+        e.model_dump() for e in x.events
+    ]
+
+
+def test_unknown_holder_is_retried(extractor, fake_server):
+    data = json.loads(GOLD)
+    data["claims"][0]["holder"] = "my-boss"
+    fake_server.extractions = [json.dumps(data), GOLD]
     _, attempts = extractor.extract(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo")
     assert attempts == 2
-    assert "unknown event 'x'" in last_request(fake_server)["messages"][-1]["content"]
+    assert "'my-boss' is neither" in last_request(fake_server)["messages"][-1]["content"]
 
 
 def test_code_fences_are_accepted(extractor):
