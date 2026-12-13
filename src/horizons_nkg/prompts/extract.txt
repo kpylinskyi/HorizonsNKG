@@ -4,7 +4,8 @@ The speaker is {speaker_name} (id "{speaker}"). Record only what the message say
 - events: things that happened or states someone is in ("started my thesis", "bad sleep");
 - people: anyone the speaker quotes or mentions as having a view, with their role if given;
 - claims: links between two events, held by the speaker or by a person they quote.
-  "My supervisor thinks it's the deadlines" is a claim held by the supervisor;
+  "My supervisor thinks it's the deadlines" is a claim held by the supervisor.
+  Every event a claim links, causes included ("deadlines"), must be listed in events;
 - framings: metaphors the speaker uses ("I'm fighting it" borrows from "battle").
 
 Reuse these ids when the message refers to something already known:
