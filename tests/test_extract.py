@@ -120,6 +120,45 @@ def test_events_named_only_in_claims_are_added(extractor):
     ]
 
 
+def test_loose_ids_are_tidied(extractor):
+    data = {
+        "claims": [
+            {
+                "subject": "Bad Sleep",
+                "relation": "causes",
+                "object": "switch off",
+                "holder": "Kyrylo",
+                "quote": "x",
+            }
+        ],
+        "framings": [
+            {
+                "id": "Fighting Brain",
+                "source": "battle",
+                "target": "switch off",
+                "expression": "fighting my own brain to switch off",
+            }
+        ],
+    }
+    x = extractor.parse(json.dumps(data), speaker="kyrylo")
+    assert (x.claims[0].subject, x.claims[0].object, x.claims[0].holder) == (
+        "bad-sleep",
+        "switch-off",
+        "kyrylo",
+    )
+    assert (x.framings[0].id, x.framings[0].target) == ("fighting-brain", "switch-off")
+    assert {e.id for e in x.events} == {"bad-sleep", "switch-off"}
+
+
+def test_id_without_letters_is_retried(extractor, fake_server):
+    data = json.loads(GOLD)
+    data["claims"][0]["subject"] = "???"
+    fake_server.extractions = [json.dumps(data), GOLD]
+    _, attempts = extractor.extract(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo")
+    assert attempts == 2
+    assert "does not match the schema" in last_request(fake_server)["messages"][-1]["content"]
+
+
 def test_unknown_holder_is_retried(extractor, fake_server):
     data = json.loads(GOLD)
     data["claims"][0]["holder"] = "my-boss"

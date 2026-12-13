@@ -4,11 +4,22 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from horizons_nkg.config import ASSISTANT, ID_PATTERN
+from horizons_nkg.graph import slugify
 
-Id = Annotated[str, Field(pattern=ID_PATTERN, description="Short id: lowercase, digits, hyphens.")]
+
+def _tidy(value: Any) -> Any:
+    """Models write ids loosely: "Switch off" becomes "switch-off"."""
+    return slugify(value) if isinstance(value, str) else value
+
+
+Id = Annotated[
+    str,
+    BeforeValidator(_tidy),
+    Field(pattern=ID_PATTERN, description="Short id: lowercase, digits, hyphens."),
+]
 
 
 class Event(BaseModel):
@@ -36,10 +47,10 @@ class Person(BaseModel):
 class Claim(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    subject: str = Field(description="Id of the cause, or the earlier event.")
+    subject: Id = Field(description="Id of the cause, or the earlier event.")
     relation: Literal["causes", "enables", "prevents", "before"]
-    object: str = Field(description="Id of the effect, or the later event.")
-    holder: str = Field(description="Id of who holds this view: the speaker or a person.")
+    object: Id = Field(description="Id of the effect, or the later event.")
+    holder: Id = Field(description="Id of who holds this view: the speaker or a person.")
     quote: str = Field(description="The words of the message this claim comes from.")
 
 
@@ -48,7 +59,7 @@ class Framing(BaseModel):
 
     id: Id
     source: str = Field(description='The domain the metaphor borrows from, e.g. "battle".')
-    target: str | None = Field(default=None, description="Id of the event it is about.")
+    target: Id | None = Field(default=None, description="Id of the event it is about.")
     expression: str = Field(description="The words that use the metaphor.")
     entails: list[str] = Field(default_factory=list, description="What the metaphor implies.")
 
