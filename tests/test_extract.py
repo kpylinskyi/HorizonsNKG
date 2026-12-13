@@ -4,11 +4,11 @@ from pathlib import Path
 import pytest
 
 from horizons_nkg.config import LLMSettings
-from horizons_nkg.extract import PROMPT, ExtractionError, Extractor, check_prompt
+from horizons_nkg.extract import PROMPT, ExtractionError, Extractor, LLMExtractor, check_prompt
 from horizons_nkg.graph import NKGStore, node
 from horizons_nkg.llm import LLMClient
 from horizons_nkg.loop import Chat
-from horizons_nkg.schemas import json_schema
+from horizons_nkg.schemas import TurnExtraction, json_schema
 
 MESSAGE = (
     "Since I started my thesis I sleep badly. "
@@ -18,10 +18,10 @@ GOLD = (Path(__file__).parent / "fixtures" / "extraction_supervisor.json").read_
 
 
 @pytest.fixture
-def extractor(fake_server) -> Extractor:
+def extractor(fake_server) -> LLMExtractor:
     store = NKGStore.in_memory()
     store.add_perspective("kyrylo", "Kyrylo")
-    return Extractor(store, LLMClient(LLMSettings(), client=fake_server.client()))
+    return LLMExtractor(store, LLMClient(LLMSettings(), client=fake_server.client()))
 
 
 def extract_gold(extractor, fake_server):
@@ -91,7 +91,7 @@ def test_extracted_message_is_not_pending(extractor, fake_server):
 def test_thinking_can_be_turned_on(fake_server):
     store = NKGStore.in_memory()
     client = LLMClient(LLMSettings(), client=fake_server.client())
-    Extractor(store, client, think=True).extract("x", speaker="kyrylo", speaker_name="K")
+    LLMExtractor(store, client, think=True).extract("x", speaker="kyrylo", speaker_name="K")
     assert "reasoning_effort" not in last_request(fake_server)
 
 
@@ -235,7 +235,11 @@ def test_chat_extracts_before_answering(fake_server):
     store = NKGStore.in_memory()
     client = LLMClient(LLMSettings(), client=fake_server.client())
     chat = Chat(
-        store, client, speaker="kyrylo", speaker_name="Kyrylo", extractor=Extractor(store, client)
+        store,
+        client,
+        speaker="kyrylo",
+        speaker_name="Kyrylo",
+        extractor=LLMExtractor(store, client),
     )
     assert chat.turn(MESSAGE) == "ready"
     assert chat.last_outcome.ok
@@ -246,7 +250,7 @@ def test_failed_extraction_does_not_stop_the_answer(fake_server):
     fake_server.extractions = ["no", "no", "no"]
     store = NKGStore.in_memory()
     client = LLMClient(LLMSettings(), client=fake_server.client())
-    chat = Chat(store, client, speaker="kyrylo", extractor=Extractor(store, client))
+    chat = Chat(store, client, speaker="kyrylo", extractor=LLMExtractor(store, client))
     assert chat.turn(MESSAGE) == "ready"
     assert not chat.last_outcome.ok
     assert len(store.unextracted()) == 1
@@ -255,7 +259,9 @@ def test_failed_extraction_does_not_stop_the_answer(fake_server):
 def test_a_prompt_variant_replaces_the_built_in_one(fake_server):
     store = NKGStore.in_memory()
     client = LLMClient(LLMSettings(), client=fake_server.client())
-    Extractor(store, client, prompt="Message: {text}").extract("hi", speaker="k", speaker_name="K")
+    LLMExtractor(store, client, prompt="Message: {text}").extract(
+        "hi", speaker="k", speaker_name="K"
+    )
     assert last_request(fake_server)["messages"][0]["content"] == "Message: hi"
 
 
@@ -276,3 +282,20 @@ def test_broken_prompts_are_explained(template, reason):
     with pytest.raises(ValueError, match="literal brace|no {text}") as e:
         check_prompt(template)
     assert reason in str(e.value)
+
+
+class FixedExtractor(Extractor):
+    """An extractor without a model: always returns the gold answer."""
+
+    def extract(self, text, *, speaker, speaker_name):
+        return self.check(TurnExtraction.model_validate_json(GOLD), speaker=speaker), 1
+
+
+def test_an_extractor_without_a_model_plugs_in():
+    store = NKGStore.in_memory()
+    u = store.add_utterance(MESSAGE, perspective=store.add_perspective("kyrylo", "Kyrylo"))
+    x = FixedExtractor(store, agent="fixed rules")
+    outcome = x.process(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo", utterance=u)
+    assert outcome.ok and outcome.counts["claims"] == 3
+    agents = store.query("SELECT ?l WHERE { GRAPH ?g { ?a a prov:SoftwareAgent ; rdfs:label ?l } }")
+    assert agents == [{"l": "fixed rules"}]

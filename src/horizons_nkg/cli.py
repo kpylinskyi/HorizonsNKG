@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from horizons_nkg import __version__
 from horizons_nkg.config import ASSISTANT_NAME, ChatSettings, ConfigError, Settings, load_settings
 from horizons_nkg.evaluate import Gold, replay, score
-from horizons_nkg.extract import Extractor, check_prompt
+from horizons_nkg.extract import Extractor, LLMExtractor, check_prompt
 from horizons_nkg.graph import GraphError, NKGStore
 from horizons_nkg.llm import LLMClient, LLMError
 from horizons_nkg.loop import Chat
@@ -179,7 +179,7 @@ def graph_export(
 def _extractor(store: NKGStore, client: LLMClient, settings: Settings, prompt=None) -> Extractor:
     x = settings.extract
     options = {"retries": x.retries, "think": x.think, "max_tokens": x.max_tokens}
-    return Extractor(store, client, prompt=prompt, **options)
+    return LLMExtractor(store, client, prompt=prompt, **options)
 
 
 @app.command()

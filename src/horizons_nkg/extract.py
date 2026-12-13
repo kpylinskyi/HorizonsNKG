@@ -65,7 +65,11 @@ def check_prompt(template: str) -> None:
 
 
 class ExtractionError(Exception):
-    """The model did not return a usable extraction, even after retries."""
+    """No usable extraction, even after retries."""
+
+    def __init__(self, message: str, *, attempts: int = 1) -> None:
+        super().__init__(message)
+        self.attempts = attempts
 
 
 @dataclass
@@ -87,73 +91,27 @@ class Outcome:
 
 
 class Extractor:
-    def __init__(
-        self,
-        store: NKGStore,
-        client: LLMClient,
-        *,
-        retries: int = 2,
-        think: bool = False,
-        max_tokens: int = 2048,
-        prompt: str | None = None,
-    ) -> None:
-        self.store = store
-        self.client = client
-        self.retries = retries
-        self.prompt = PROMPT.read_text(encoding="utf-8") if prompt is None else prompt
-        self.options = {
-            "temperature": 0,
-            "response_format": RESPONSE_FORMAT,
-            "reasoning_effort": None if think else "none",
-            "max_tokens": max_tokens,
-        }
+    """Turns a message into a :class:`TurnExtraction` and stores it.
 
-    def parse(self, reply: str, *, speaker: str) -> TurnExtraction:
-        """Validate the model's reply; raises ``ValueError`` with a readable reason."""
-        try:
-            extraction = TurnExtraction.model_validate(json.loads(_FENCE.sub("", reply.strip())))
-        except json.JSONDecodeError as e:
-            raise ValueError(f"not valid JSON ({e.msg})") from e
-        except ValidationError as e:
-            raise ValueError(
-                f"does not match the schema: {e.errors()[0]['msg']} "
-                f"at {'.'.join(map(str, e.errors()[0]['loc']))}"
-            ) from e
-        known_events = set(self.store.known_events())
-        extraction.add_missing_events(known_events)
-        problems = extraction.problems(
-            speaker=speaker, events=known_events, people=set(self.store.known_people())
-        )
-        if problems:
-            raise ValueError("; ".join(problems))
-        return extraction
+    Subclasses decide how to extract; ``agent`` names them in the provenance graph.
+    """
+
+    def __init__(self, store: NKGStore, *, agent: str) -> None:
+        self.store = store
+        self.agent = agent
 
     def extract(self, text: str, *, speaker: str, speaker_name: str) -> tuple[TurnExtraction, int]:
-        """Ask the model, retrying with the reason when its answer is unusable."""
-        people = {k: v for k, v in self.store.known_people().items() if k != ASSISTANT}
-        prompt = self.prompt.format(
-            speaker=speaker,
-            speaker_name=speaker_name,
-            events=_listing(self.store.known_events()),
-            people=_listing(people),
-            claims=_claims(self.store.known_claims()),
-            text=text,
-        )
-        messages = [{"role": "user", "content": prompt}]
-        for attempt in range(1, self.retries + 2):
-            reply = self.client.chat(messages, **self.options)
-            try:
-                return self.parse(reply, speaker=speaker), attempt
-            except ValueError as e:
-                reason = str(e)
-                messages += [
-                    {"role": "assistant", "content": reply},
-                    {
-                        "role": "user",
-                        "content": f"That is not usable: {reason}. Reply with corrected JSON only.",
-                    },
-                ]
-        raise ExtractionError(f"{reason} (after {self.retries + 1} attempts)")
+        """The extraction of ``text`` and how many attempts it took."""
+        raise NotImplementedError
+
+    def check(self, x: TurnExtraction, *, speaker: str) -> TurnExtraction:
+        """Add events that claims name but do not list; raises ``ValueError`` on bad ids."""
+        known_events = set(self.store.known_events())
+        x.add_missing_events(known_events)
+        people = set(self.store.known_people())
+        if problems := x.problems(speaker=speaker, events=known_events, people=people):
+            raise ValueError("; ".join(problems))
+        return x
 
     def write(self, x: TurnExtraction, *, speaker: str, utterance: ox.NamedNode) -> dict[str, int]:
         """Store an extraction; claims of quoted people are marked as reported by the speaker."""
@@ -187,7 +145,7 @@ class Extractor:
                 entails=f.entails,
                 evidence=f.expression,
             )
-        store.record_extraction(utterance, model=self.client.settings.model)
+        store.record_extraction(utterance, model=self.agent)
         store.flush()
         return _counts(x)
 
@@ -204,7 +162,73 @@ class Extractor:
         try:
             extraction, attempts = self.extract(text, speaker=speaker, speaker_name=speaker_name)
         except ExtractionError as e:
-            return Outcome(attempts=self.retries + 1, error=str(e))
+            return Outcome(attempts=e.attempts, error=str(e))
         if write:
             self.write(extraction, speaker=speaker, utterance=utterance)
         return Outcome(attempts, _counts(extraction), extraction=extraction)
+
+
+class LLMExtractor(Extractor):
+    """Asks the model for JSON that matches the schema, retrying with the reason."""
+
+    def __init__(
+        self,
+        store: NKGStore,
+        client: LLMClient,
+        *,
+        retries: int = 2,
+        think: bool = False,
+        max_tokens: int = 2048,
+        prompt: str | None = None,
+    ) -> None:
+        super().__init__(store, agent=client.settings.model)
+        self.client = client
+        self.retries = retries
+        self.prompt = PROMPT.read_text(encoding="utf-8") if prompt is None else prompt
+        self.options = {
+            "temperature": 0,
+            "response_format": RESPONSE_FORMAT,
+            "reasoning_effort": None if think else "none",
+            "max_tokens": max_tokens,
+        }
+
+    def parse(self, reply: str, *, speaker: str) -> TurnExtraction:
+        """Validate the model's reply; raises ``ValueError`` with a readable reason."""
+        try:
+            extraction = TurnExtraction.model_validate(json.loads(_FENCE.sub("", reply.strip())))
+        except json.JSONDecodeError as e:
+            raise ValueError(f"not valid JSON ({e.msg})") from e
+        except ValidationError as e:
+            raise ValueError(
+                f"does not match the schema: {e.errors()[0]['msg']} "
+                f"at {'.'.join(map(str, e.errors()[0]['loc']))}"
+            ) from e
+        return self.check(extraction, speaker=speaker)
+
+    def extract(self, text: str, *, speaker: str, speaker_name: str) -> tuple[TurnExtraction, int]:
+        """Ask the model, retrying with the reason when its answer is unusable."""
+        people = {k: v for k, v in self.store.known_people().items() if k != ASSISTANT}
+        prompt = self.prompt.format(
+            speaker=speaker,
+            speaker_name=speaker_name,
+            events=_listing(self.store.known_events()),
+            people=_listing(people),
+            claims=_claims(self.store.known_claims()),
+            text=text,
+        )
+        messages = [{"role": "user", "content": prompt}]
+        for attempt in range(1, self.retries + 2):
+            reply = self.client.chat(messages, **self.options)
+            try:
+                return self.parse(reply, speaker=speaker), attempt
+            except ValueError as e:
+                reason = str(e)
+                messages += [
+                    {"role": "assistant", "content": reply},
+                    {
+                        "role": "user",
+                        "content": f"That is not usable: {reason}. Reply with corrected JSON only.",
+                    },
+                ]
+        n = self.retries + 1
+        raise ExtractionError(f"{reason} (after {n} attempts)", attempts=n)
