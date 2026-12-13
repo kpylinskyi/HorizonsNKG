@@ -18,6 +18,7 @@ def test_example_file_is_valid_and_matches_defaults():
     settings = load_settings(EXAMPLE, environ={})
     assert settings.llm == Settings().llm
     assert settings.chat == Settings().chat
+    assert settings.extract == Settings().extract
     assert settings.store.path == EXAMPLE.parent / Settings().store.path
 
 

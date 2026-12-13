@@ -20,6 +20,8 @@ class FakeServer:
     def __init__(self) -> None:
         self.models = ["qwen3:8b"]
         self.reply = "ready"
+        self.extractions: list[str] = []
+        """Replies to extraction requests, used in order; then an empty extraction."""
         self.down = False
         self.requests: list[httpx2.Request] = []
 
@@ -33,12 +35,17 @@ class FakeServer:
             ]
             return httpx2.Response(200, json={"object": "list", "data": data})
         if request.url.path.endswith("/chat/completions"):
-            model = json.loads(request.content)["model"]
+            body = json.loads(request.content)
+            model = body["model"]
             if model not in self.models:
                 return httpx2.Response(
                     404, json={"error": {"message": f"model '{model}' not found"}}
                 )
-            message = {"role": "assistant", "content": self.reply}
+            if "response_format" in body:
+                content = self.extractions.pop(0) if self.extractions else "{}"
+            else:
+                content = self.reply
+            message = {"role": "assistant", "content": content}
             return httpx2.Response(
                 200,
                 json={

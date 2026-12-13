@@ -163,10 +163,10 @@ def test_chat_reports_model_errors_and_goes_on(config_file, use_fake_server):
 
 
 def test_ctrl_c_during_an_answer_returns_to_the_prompt(config_file, use_fake_server):
-    interrupt = iter([True, False])
+    interrupt = [True]
 
     def handle(request):
-        if next(interrupt):
+        if interrupt.pop() if interrupt else False:
             raise KeyboardInterrupt
         return original(request)
 
@@ -187,3 +187,25 @@ def test_chat_rejects_invalid_speaker(config_file):
     result = runner.invoke(cli.app, ["chat", "--speaker", "Not Valid"], input="")
     assert result.exit_code == 1
     assert "Invalid --speaker" in result.output
+
+
+def test_chat_shows_what_was_extracted(config_file, use_fake_server):
+    use_fake_server.extractions = ['{"events": [{"id": "bad-sleep", "label": "bad sleep"}]}']
+    result = runner.invoke(cli.app, ["chat", "--speaker", "kyrylo"], input="I sleep badly.\n")
+    assert "(noted: 1 event)" in result.output
+
+
+def test_extract_command_catches_up_and_reports_the_rate(config_file, use_fake_server, isolated):
+    (isolated / "config.toml").write_text('[store]\npath = "graph"\n[extract]\nenabled = false\n')
+    runner.invoke(cli.app, ["chat", "--speaker", "kyrylo"], input="One.\nTwo.\n")
+    use_fake_server.extractions = ["{}", "not json", "no", "never"]
+    result = runner.invoke(cli.app, ["extract"])
+    assert result.exit_code == 0, result.output
+    assert "[1/2] message 1: noted: nothing to extract" in result.output
+    assert "[2/2] message 3: extraction failed" in result.output
+    assert "Extracted 1 of 2 messages (50%); 1 on the first try." in result.output
+
+    use_fake_server.extractions = ["{}"]
+    result = runner.invoke(cli.app, ["extract"])
+    assert "Extracted 1 of 1 messages (100%)" in result.output
+    assert "Nothing to extract" in runner.invoke(cli.app, ["extract"]).output

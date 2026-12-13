@@ -1,0 +1,165 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from horizons_nkg.config import LLMSettings
+from horizons_nkg.extract import ExtractionError, Extractor
+from horizons_nkg.graph import NKGStore, node
+from horizons_nkg.llm import LLMClient
+from horizons_nkg.loop import Chat
+from horizons_nkg.schemas import json_schema
+
+MESSAGE = (
+    "Since I started my thesis I sleep badly. "
+    "My supervisor thinks it's the deadlines, I think it's the screen at night."
+)
+GOLD = (Path(__file__).parent / "fixtures" / "extraction_supervisor.json").read_text()
+
+
+@pytest.fixture
+def extractor(fake_server) -> Extractor:
+    store = NKGStore.in_memory()
+    store.add_perspective("kyrylo", "Kyrylo")
+    return Extractor(store, LLMClient(LLMSettings(), client=fake_server.client()))
+
+
+def extract_gold(extractor, fake_server):
+    fake_server.extractions = [GOLD]
+    store = extractor.store
+    utterance = store.add_utterance(MESSAGE, perspective=node("perspective", "kyrylo"))
+    outcome = extractor.process(
+        MESSAGE, speaker="kyrylo", speaker_name="Kyrylo", utterance=utterance
+    )
+    return outcome, utterance
+
+
+def last_request(fake_server) -> dict:
+    return json.loads(fake_server.requests[-1].content)
+
+
+def test_schema_has_no_references():
+    assert "$ref" not in json.dumps(json_schema())
+
+
+def test_request_asks_for_json_with_the_schema(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    body = last_request(fake_server)
+    assert body["response_format"]["type"] == "json_schema"
+    assert body["temperature"] == 0
+    assert MESSAGE in body["messages"][0]["content"]
+
+
+def test_gold_message_becomes_claims_with_reported_holder(extractor, fake_server):
+    outcome, utterance = extract_gold(extractor, fake_server)
+    assert outcome.ok and outcome.attempts == 1
+    assert outcome.summary() == "noted: 4 events, 1 person, 3 claims"
+    store = extractor.store
+    claims = {(c["holder"], c["subject"].rsplit(":", 1)[1]) for c in store.run("claims")}
+    assert claims == {
+        ("my supervisor", "deadlines"),
+        ("Kyrylo", "screen-at-night"),
+        ("Kyrylo", "thesis-start"),
+    }
+    reported = store.query("SELECT ?c ?by WHERE { GRAPH ?g { ?c nkg:reportedBy ?by } }")
+    assert [r["by"] for r in reported] == ["urn:horizons:perspective:kyrylo"]
+    assert store.ask(f"ASK {{ GRAPH ?g {{ ?c prov:wasDerivedFrom <{utterance.value}> }} }}")
+    assert len(store.run("disagreements")) == 1
+    assert store.check() == []
+
+
+def test_role_becomes_a_community(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    rows = extractor.store.query(
+        "SELECT ?label WHERE { GRAPH ?g { <urn:horizons:perspective:supervisor> "
+        "nkg:community/rdfs:label ?label } }"
+    )
+    assert rows == [{"label": "supervisor"}]
+
+
+def test_extracted_message_is_not_pending(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    assert extractor.store.unextracted() == []
+
+
+def test_known_ids_are_offered_for_reuse(extractor, fake_server):
+    extract_gold(extractor, fake_server)
+    extractor.extract("Still bad.", speaker="kyrylo", speaker_name="Kyrylo")
+    prompt = last_request(fake_server)["messages"][0]["content"]
+    assert "bad-sleep (bad sleep)" in prompt
+    assert "supervisor (my supervisor)" in prompt
+    assert "assistant" not in prompt.split("People:")[1].split("\n")[0]
+
+
+def test_unusable_json_is_retried_with_the_reason(extractor, fake_server):
+    fake_server.extractions = ["not json", GOLD]
+    _, attempts = extractor.extract(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo")
+    assert attempts == 2
+    assert "not valid JSON" in last_request(fake_server)["messages"][-1]["content"]
+
+
+def test_unknown_reference_is_retried(extractor, fake_server):
+    bad = json.dumps(
+        {
+            "claims": [
+                {
+                    "subject": "x",
+                    "relation": "causes",
+                    "object": "y",
+                    "holder": "kyrylo",
+                    "quote": "x",
+                }
+            ]
+        }
+    )
+    fake_server.extractions = [bad, GOLD]
+    _, attempts = extractor.extract(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo")
+    assert attempts == 2
+    assert "unknown event 'x'" in last_request(fake_server)["messages"][-1]["content"]
+
+
+def test_code_fences_are_accepted(extractor):
+    assert extractor.parse(f"```json\n{GOLD}\n```", speaker="kyrylo").claims
+
+
+def test_assistant_cannot_hold_a_claim(extractor):
+    data = json.loads(GOLD)
+    data["claims"][0]["holder"] = "assistant"
+    with pytest.raises(ValueError, match="cannot be held by the assistant"):
+        extractor.parse(json.dumps(data), speaker="kyrylo")
+
+
+def test_failure_after_retries(extractor, fake_server):
+    fake_server.extractions = ["no", "still no", "never"]
+    with pytest.raises(ExtractionError, match="after 3 attempts"):
+        extractor.extract(MESSAGE, speaker="kyrylo", speaker_name="Kyrylo")
+
+
+def test_partial_dates(extractor, fake_server):
+    data = {"events": [{"id": "move", "label": "moved to Krakow", "date": "2024-09"}]}
+    fake_server.extractions = [json.dumps(data)]
+    u = extractor.store.add_utterance("x", perspective=node("perspective", "kyrylo"))
+    extractor.process("x", speaker="kyrylo", speaker_name="Kyrylo", utterance=u)
+    assert extractor.store.run("events")[0]["date"] == "2024-09"
+
+
+def test_chat_extracts_before_answering(fake_server):
+    fake_server.extractions = [GOLD]
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    chat = Chat(
+        store, client, speaker="kyrylo", speaker_name="Kyrylo", extractor=Extractor(store, client)
+    )
+    assert chat.turn(MESSAGE) == "ready"
+    assert chat.last_outcome.ok
+    assert len(store.run("claims")) == 3
+
+
+def test_failed_extraction_does_not_stop_the_answer(fake_server):
+    fake_server.extractions = ["no", "no", "no"]
+    store = NKGStore.in_memory()
+    client = LLMClient(LLMSettings(), client=fake_server.client())
+    chat = Chat(store, client, speaker="kyrylo", extractor=Extractor(store, client))
+    assert chat.turn(MESSAGE) == "ready"
+    assert not chat.last_outcome.ok
+    assert len(store.unextracted()) == 1

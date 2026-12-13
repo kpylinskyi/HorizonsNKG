@@ -1,0 +1,20 @@
+{
+  "events": [
+    {"id": "thesis-start", "label": "started my thesis"},
+    {"id": "bad-sleep", "label": "bad sleep"},
+    {"id": "deadlines", "label": "deadlines"},
+    {"id": "screen-at-night", "label": "screen at night"}
+  ],
+  "people": [
+    {"id": "supervisor", "name": "my supervisor", "role": "supervisor"}
+  ],
+  "claims": [
+    {"subject": "deadlines", "relation": "causes", "object": "bad-sleep",
+     "holder": "supervisor", "quote": "My supervisor thinks it's the deadlines"},
+    {"subject": "screen-at-night", "relation": "causes", "object": "bad-sleep",
+     "holder": "kyrylo", "quote": "I think it's the screen at night"},
+    {"subject": "thesis-start", "relation": "before", "object": "bad-sleep",
+     "holder": "kyrylo", "quote": "Since I started my thesis I sleep badly."}
+  ],
+  "framings": []
+}
